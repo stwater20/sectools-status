@@ -58,7 +58,18 @@ const Monitor=(()=>{
     return {sites,feeds,events,allSources,total:allSources.length,good:allSources.filter(s=>!s.state).length,latest:Math.max(...timestamps),oldest:Math.min(...timestamps),
       up:sites.filter(s=>s.state==='up').length,down:sites.filter(s=>s.state==='down').length,unknown:sites.filter(s=>s.state==='unknown').length,checking:sites.filter(s=>s.state==='check').length};
   }
+  function recentSlots(log,now){
+    const slots=Array(24).fill(null);
+    const anchor=log?.at;
+    if(!anchor)return slots;
+    const gaps=Math.max(0,Math.floor((now-anchor-40)/300));
+    for(const item of log.recent||[]){
+      const time=item[0],idx=23-gaps-Math.round((anchor-time)/300);
+      if(idx>=0&&idx<24&&now-time<7200&&time<=now+300)slots[idx]=item;
+    }
+    return slots;
+  }
   const url=id=>'https://'+(id==='root'?'':id+'.')+'sectools.tw/'+(id==='rail-api'?'health':'');
-  return {normalize,stats,day,pct,url,stale,states,thresholds};
+  return {normalize,stats,day,pct,url,stale,states,thresholds,recentSlots};
 })();
 if(typeof module!=='undefined')module.exports=Monitor;

@@ -317,9 +317,16 @@ dialog::backdrop{background:#091e307a;backdrop-filter:blur(3px)}
 @media(max-width:700px){
  .art{inset:0;background-size:auto 100%;background-position:77% 50%}
  .hero:after{background:linear-gradient(0deg,var(--hero) 0%,var(--hero) 25%,var(--hero-mask) 55%),linear-gradient(90deg,var(--hero) 18%,color-mix(in srgb,var(--hero) 92%,transparent) 35%,var(--hero-mask) 90%)}
- #brief{max-width:69%;text-wrap:pretty}
+ #brief{max-width:69%;text-wrap:balance}
 }
 @media(max-width:425px){
  .art{background-position:69% center}
  #brief{font-size:12px}
 }
+
+.syncHistory{margin-top:18px;border-block:1px solid var(--line);padding:12px 0}
+.syncHistory summary{font-size:14px;font-weight:600;color:var(--text);cursor:pointer}
+.syncHistory summary:hover{color:var(--blue)}
+.syncHistory[open] summary{margin-bottom:12px}
+#body .syncHistory .titleRow{margin-top:10px}
+#body p.alert{color:var(--warn)}

@@ -31,7 +31,7 @@ const icons={
 const icon=n=>'<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+icons[n]+'</svg>';
 document.querySelectorAll('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
 const groupIcons=['main','shield','map','game','book','draw'], titles={news:'資安新聞',intel:'IOC 威脅指標',cve:'CVE 漏洞情報'},freq={news:'每小時',intel:'每 6 小時',cve:'每日'},units={news:'篇',intel:'筆',cve:'個 CVE'};
-const labels={up:'運作正常',down:'連線異常',check:'確認中',unknown:'無法確認'};
+const labels={up:'運作正常',down:'回應異常',check:'確認中',unknown:'無法確認'};
 const fmt=v=>v==null?'—':v.toLocaleString('en-US'),pad=n=>String(n).padStart(2,'0');
 const local=(t,dateOnly=false)=>{
   if(!t)return '尚無紀錄';
@@ -65,7 +65,7 @@ function hero(){
   const {up,down,unknown,checking,total,good,sites}=data;
   const stats=M.stats(sites,period,now());
   let message='所有網站運作正常',s='up';
-  if(down){message=down+' 個網站連線異常';s='down'}
+  if(down){message=down+' 個網站回應異常';s='down'}
   else if(checking){message=checking+' 個網站重新確認中';s='check'}
   else if(unknown){message=unknown===sites.length?'等待最新監測結果':unknown+' 個網站狀態待確認';s='unknown'}
   else if(data.feeds.some(f=>f.state!=='up')){message='部分情資更新延遲';s='check'}
@@ -73,13 +73,14 @@ function hero(){
   $('badge').innerHTML=icon(s)+({up:'服務運作正常',down:'部分服務異常',check:'部分服務需留意',unknown:'監測資料不足'})[s];
   $('headline').textContent=message;
   const notes=[];
-  if(down)notes.push(sites.filter(r=>r.state==='down').slice(0,2).map(r=>r.name).join('、')+(down>2?' 等網站':'')+' 無法連線');
+  if(down)notes.push(sites.filter(r=>r.state==='down').slice(0,2).map(r=>r.name).join('、')+(down>2?' 等網站':'')+' 未回傳預期頁面');
   if(data.feeds.some(f=>f.missing))notes.push('部分情資管道尚待確認');
   else if(good<total)notes.push((total-good)+' 個情資管道更新延遲');
-  if(unknown&&unknown<sites.length&&down)notes.push(unknown+' 站待確認');
+  if(checking&&down)notes.push(checking+' 站重新確認中');
+  if(unknown&&unknown<sites.length&&(down||checking))notes.push(unknown+' 站待確認');
   $('brief').textContent=unknown===sites.length?'尚未取得新的監測結果，請稍後再試。':notes.length?notes.join('，')+'。':unknown?'尚未取得新的監測結果，請稍後再試。':checking?'連續兩次檢查失敗才會記為中斷。':'所有受監測的網站均可連線，情資管道已按期更新。';
-  $('siteCount').innerHTML=step(up,sites.length);
-  $('feedCount').innerHTML=data.feeds.some(f=>!f.total)?'—':step(good,total);
+  $('siteCount').innerHTML=unknown===sites.length?'—':step(up,sites.length);
+  $('feedCount').innerHTML=data.feeds.some(f=>!f.total||f.missing)?'—':step(good,total);
   $('rate').textContent=stats.value;
   $('uptimeLabel').textContent=stats.observed&&stats.observed<period?'可用率 · '+stats.observed+' 天':'近 '+period+' 天可用率';
   $('dot').className=live?'on':'';
@@ -142,7 +143,7 @@ function pipelineRow(p){
 }
 const feedTime=(p,n)=>!n?'尚無紀錄':p.id==='cve'?dayText(M.day(n))+' UTC':local(n);
 function eventItem(e){
-  const text=e.feed?'情資更新延遲':'連線異常';
+  const text=e.feed?'情資更新延遲':'回應異常';
   return `<button class="event" data-${e.feed?'feed':'site'}="${e.id}"><span class="pin ${e.end?'up':e.unknown?'unknown':e.feed?'check':'down'}"></span>
     <span><b>${e.feed?titles[e.id]:site(e.id).name} · ${text}</b>
     <small>${local(e.start)} – ${e.end?local(e.end):e.unknown?'待確認':'持續中'}</small></span>${icon('chev')}</button>`;
@@ -188,9 +189,19 @@ function feedPage(){
   return `<div class="titleRow"><h2>情資更新</h2><button data-act="about">判讀方式</button></div>
     <p class="intro">檢查各站最近一次發布的來源摘要，連線正常的網站也可能有部分管道延遲。日誌分析在本機進行，不依賴情資排程。</p>
     <div class="feedLayout"><div class="card feedIndex">${data.feeds.map(pipelineRow).join('')}</div>
-    <div>${data.feeds.slice().sort((a,b)=>rank(a)-rank(b)).map(p=>`<details class="card sourceBlock" ${p.state!=='up'?'open':''}>
+    <div>${data.feeds.slice().sort((a,b)=>rank(a)-rank(b)).map(p=>`<details class="card sourceBlock" data-source="${p.id}" ${p.state!=='up'?'open':''}>
     <summary>${icon(p.id)}${titles[p.id]} ${tag(p.state,p.missing?'待確認':p.good+' / '+p.total)}${icon('chev')}</summary>
     ${feedHeader(p)}${feedTable(p)}<div class="out">${link(p.id,'前往'+titles[p.id])}</div></details>`).join('')}</div></div>`;
+}
+function syncHistory(p){
+  if(!p.log)return '';
+  const expanded=$('body').querySelector('.syncHistory')?.open;
+  return `<details class="syncHistory" ${expanded?'open':''}>
+    <summary>查看歷次同步狀態</summary>
+    <div class="titleRow"><h3>更新正常比例</h3>${periodButtons()}</div>
+    ${chart([p],period)}<div class="legend">${legend}</div>
+    <p class="explain">每次檢查時，所有來源都成功且在時效內才算正常。單一來源延遲就會影響這個比例，網站可用率另計。</p>
+    </details>`;
 }
 function show(title,content){
   const panel=$('panel');
@@ -199,28 +210,28 @@ function show(title,content){
   panel.scrollTop=0;
 }
 function popup(key){
-  if(!data)return;
+  if(!data&&key!=='about')return;
   dialogType=key;
   const [kind,id]=key.split('/');
   if(kind==='site'&&site(id)){
     const r=site(id),stat=M.stats([r],period,now());
-    const chain=r.log?.recent||[];
+    const slots=M.recentSlots(r.log,now());
     const description=r.state==='down'?'已連續兩次無法取得預期回應。':r.state==='check'?'上一次檢查異常，等待下一輪確認。':r.state==='unknown'?'尚未取得有效結果，或最近的檢查已逾時。':'最近一次取得預期回應。';
     show(r.name,`<div class="topLine">${tag(r.state)}${link(id,domain(id))}</div>
       <p>${description}最近檢查　${local(r.log?.at)}</p>
       <div class="inlineActions">${starButton(r)}<button data-act="copy">${icon('copy')}複製連結</button>
       ${source(id)?`<button data-feed="${id}">查詢情資來源</button>`:''}</div>
-      <h3>最近兩小時</h3><div class="trace">${Array.from({length:24},(_,i)=>{
-        const t=chain[i+chain.length-24];return `<i class="${t?['up','down','unknown'][t[1]]:'unknown'}" title="${t?local(t[0]):'無資料'}"></i>`
+      <h3>最近兩小時</h3><div class="trace">${slots.map(t=>{
+        return `<i class="${t?['up','down','unknown'][t[1]]:'unknown'}" title="${t?local(t[0]):'無資料'}"></i>`
       }).join('')}</div>
-      <p class="explain">最近 ${chain.length} 次檢查，每格代表一次。未觀測的區段顯示灰色。</p>
+      <p class="explain">近兩小時共 ${slots.filter(Boolean).length} 次檢查，每格約 5 分鐘。灰色表示沒有有效樣本。</p>
       <div class="titleRow"><h3>可用率</h3>${periodButtons()}</div>${chart([r],period)}
       <div class="legend">${legend}</div>
       <p class="explain">${fmt(stat.failed)} 次未取得預期回應，${fmt(stat.blocked)} 次無法確認。</p>
       <h3>近期事件</h3>${data.events.filter(e=>!e.feed&&e.id===id).map(e=>`<div class="eventLine">${tag(e.end?'up':e.unknown?'unknown':'down',e.end?'已恢復':e.unknown?'待確認':'持續中')}<span>${local(e.start)} – ${e.end?local(e.end):'尚未結束'}</span></div>`).join('')||'<p class="quiet">目前沒有已確認的中斷。</p>'}`);
   }else if(kind==='feed'&&source(id)){
     const p=source(id);
-    show(titles[id]+' · 來源狀態',feedHeader(p)+`<div class="inlineActions">${link(id,'開啟網站')}<button data-act="copy">${icon('copy')}複製連結</button></div>`+feedTable(p));
+    show(titles[id]+' · 來源狀態',feedHeader(p)+`<div class="inlineActions">${link(id,'開啟網站')}<button data-act="copy">${icon('copy')}複製連結</button></div>`+syncHistory(p)+feedTable(p));
   }else if(kind==='uptime'){
     const stats=M.stats(data.sites,period,now());
     show('全站可用率',periodButtons()+chart(data.sites,period)+`<div class="legend">${legend}</div><p>近 ${period} 天有 ${fmt(stats.count-stats.failed)} 次成功檢查，${fmt(stats.failed)} 次未取得預期回應，另有 ${fmt(stats.blocked)} 次無法確認。</p><p>依所有網站的有效檢查次數計算。未觀測日期不補值，情資延遲不視為網站離線。點選色條可查看單日數字。</p>`);
@@ -234,7 +245,7 @@ function popup(key){
 }
 function periodButtons(){return `<div class="switch">${[7,30,90].map(n=>`<button data-period="${n}" aria-pressed="${n===period}">${n} 天</button>`).join('')}</div>`}
 function openKey(k){
-  if(!data)return;
+  if(!data&&k!=='about')return;
   history.replaceState(null,'','#'+k);popup(k);
 }
 function closePanel(){
@@ -247,16 +258,16 @@ function render(){
   $('other').hidden=view==='overview';
   if(view==='overview'){directory();aside()}
   else{
-    const saved=new Set([...$('other').querySelectorAll('details[open] summary')].map(x=>x.textContent.split(' ')[0]));
+    const saved=new Set([...$('other').querySelectorAll('details[open]')].map(x=>x.dataset.source));
     const had=$('other').querySelector('details');
     $('other').innerHTML=view==='feeds'?feedPage():historyContent();
-    if(view==='feeds'&&had)for(const e of $('other').querySelectorAll('details'))e.open=saved.has(e.querySelector('summary').textContent.split(' ')[0]);
+    if(view==='feeds'&&had)for(const e of $('other').querySelectorAll('details'))e.open=saved.has(e.dataset.source);
   }
   document.querySelectorAll('nav a').forEach(e=>e.getAttribute('href')==='#'+view?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
 }
 function route(){
   const hash=location.hash.slice(1);
-  if(!data)return;
+  if(!data){if(hash==='about')popup(hash);return}
   if(/^(site|feed)\/[a-z0-9-]+$/.test(hash)||['about','uptime'].includes(hash)){render();popup(hash);return}
   if($('panel').open){dialogType='';$('panel').close()}
   view=['feeds','incidents'].includes(hash)?hash:'overview';
@@ -279,6 +290,8 @@ document.addEventListener('click',e=>{
   const d=btn.dataset;
   if(d.act==='theme'){dark=!dark;applyTheme();save('theme',dark);return}
   if(d.act==='refresh'){refresh(true);return}
+  if(d.act==='close'){closePanel();return}
+  if(d.act==='about'){openKey('about');return}
   if(!data)return;
   if(d.site){openKey('site/'+d.site);return}
   if(d.feed){openKey('feed/'+d.feed);return}
@@ -292,7 +305,13 @@ document.addEventListener('click',e=>{
     document.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===d.period)));
     render();if(dialogType)popup(dialogType);restoreFocus('period',d.period);return;
   }
-  if(d.filter){if(btn.closest('.attention')){onlyStar=false;$('search').value=''}filterBy(d.filter);return}
+  if(d.filter){
+    const focusIssues=btn.closest('.attention');
+    if(focusIssues){onlyStar=false;$('search').value=''}
+    filterBy(d.filter);
+    if(focusIssues)document.querySelector('.directory').scrollIntoView({block:'start'});
+    return;
+  }
   if(d.events){eventsFilter=d.events;render();restoreFocus('events',d.events);return}
   if(d.group!=null){
     const i=Number(d.group);
@@ -300,8 +319,7 @@ document.addEventListener('click',e=>{
     directory();restoreFocus('group',d.group);return;
   }
   switch(d.act){
-    case 'close':closePanel();break;
-    case 'about':case 'uptime':openKey(d.act);break;
+    case 'uptime':openKey(d.act);break;
     case 'healthy':filter='up';onlyStar=false;$('search').value='';cards();break;
     case 'feeds':if(view==='feeds')$('other').scrollIntoView();else location.hash='feeds';break;
     case 'reset':onlyStar=false;filter='all';$('search').value='';directory();break;
@@ -340,12 +358,23 @@ async function refresh(manual=false){
   const first=!data;
   try{
     let next;
-    try{next=await load(endpoint);unreachable=false}
+    try{
+      next=await load(endpoint);unreachable=false;
+      if(lastGood)next.batches=next.batches.map(b=>{
+        const old=lastGood.batches.find(o=>o.part===b.part);
+        return old&&old.at>b.at?old:b;
+      });
+    }
     catch{
       unreachable=true;
       if(!lastGood)next=stored('last',null);
       if(next)try{M.normalize(next,services,now())}catch{next=null}
-      if(!next&&!lastGood)next=await load('./observation.json');
+      if(!lastGood&&(!next||M.stale(M.normalize(next,services,now()).latest,now()))){
+        try{
+          const initial=await load('./observation.json');
+          if(!next||M.normalize(initial,services,now()).latest>M.normalize(next,services,now()).latest)next=initial;
+        }catch{if(!next)throw Error('No local snapshot')}
+      }
     }
     if(next){
       if(!unreachable)save('last',next);
