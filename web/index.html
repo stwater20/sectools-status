@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f8fa">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://sectools-status-monitor.54sakuramiku.workers.dev; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; object-src 'none'">
+<title>SecTools 服務狀態｜網站監測與情資更新</title>
+<meta name="description" content="查詢 SecTools 各站的可用率、近期異常和恢復紀錄，以及資安新聞、漏洞與威脅指標的來源更新狀態。">
+<link rel="canonical" href="https://status.sectools.tw/">
+<meta property="og:title" content="SecTools 服務狀態">
+<meta property="og:description" content="各站運作情形、情資來源更新進度與近 90 天的異常紀錄。">
+<meta property="og:url" content="https://status.sectools.tw/">
+<meta property="og:type" content="website">
+<link rel="icon" href="./brand.svg">
+<link rel="stylesheet" href="./status.css">
+<script defer src="./catalog.js"></script>
+<script defer src="./logic.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到狀態總覽</a>
+<header class="top"><div class="wrap topIn">
+<a class="logo" href="./" aria-label="SecTools Status 首頁"><img src="./brand.svg" width="40" height="40" alt="">SecTools<span>Status</span></a>
+<nav aria-label="狀態頁選單"><a href="#overview" aria-current="page">服務總覽</a><a href="#feeds">情資更新</a><a href="#incidents">事件紀錄</a></nav>
+<div class="actions"><button id="how" data-act="about" title="監測說明" aria-label="監測說明"><span data-i="info"></span><span>監測說明</span></button><button id="theme" data-act="theme" aria-label="切換深色模式" title="切換深色模式"></button></div>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<div class="sync"><div><span id="dot"></span><span id="stamp" role="status">正在讀取監測紀錄</span><span class="auto">每分鐘自動重新整理</span></div><button id="refresh" data-act="refresh"><span data-i="reload"></span>重新整理</button></div>
+<div id="warn" role="alert" hidden></div>
+<section id="hero" class="hero" aria-label="整體服務狀態">
+<div class="art" aria-hidden="true"></div>
+<div class="overline" id="badge">SECTOOLS STATUS</div>
+<h1 id="headline">讀取服務狀態中</h1>
+<p id="brief">監測每個網站及情資來源的更新情形。</p>
+<div class="stats">
+<button data-act="healthy"><small>正常運作網站</small><strong id="siteCount">—</strong></button>
+<button data-act="feeds"><small>正常更新管道</small><strong id="feedCount">—</strong></button>
+<button data-act="uptime"><small id="uptimeLabel">近 30 天可用率</small><strong id="rate">—</strong></button>
+</div>
+</section>
+<noscript>請啟用 JavaScript 以查看動態服務狀態。<a href="./observation.json">下載初始監測摘要</a></noscript>
+<div id="dashboard" hidden>
+<div class="layout">
+<section class="directory">
+<div class="titleRow"><h2>網站監測 <span id="numSites"></span></h2><div class="switch" aria-label="可用率統計區間"><button data-period="7">7 天</button><button data-period="30" aria-pressed="true">30 天</button><button data-period="90">90 天</button></div></div>
+<div class="toolbar">
+<label class="search"><span data-i="search"></span><input id="search" type="search" placeholder="搜尋網站名稱或網域" autocomplete="off" spellcheck="false" maxlength="90" aria-label="搜尋網站名稱或網域"><kbd>/</kbd></label>
+<button class="star" data-filter="star" id="stars" aria-pressed="false" aria-label="只看已關注網站"><span data-i="star"></span><span>已關注</span></button>
+</div>
+<div class="modeRow"><div id="filters"></div><button id="expand" data-act="expand">全部展開</button></div>
+<div id="groups"></div>
+<div id="scale"></div>
+</section>
+<aside id="aside"></aside>
+</div></div>
+<section id="other" hidden></section>
+</main>
+<footer class="wrap"><span>© SecTools.tw　·　時間以台灣時間顯示</span><div><a href="https://sectools.tw/">SecTools 主站</a><a href="https://github.com/stwater20/sectools-status">GitHub</a><button data-act="about">監測方式</button></div></footer>
+<dialog aria-labelledby="dialogTitle" id="panel"><div class="panelTop"><h2 id="dialogTitle"></h2><button aria-label="關閉視窗" data-act="close"><span data-i="x"></span></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

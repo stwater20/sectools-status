@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://status.sectools.tw/sitemap.xml

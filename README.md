@@ -1,0 +1,29 @@
+# SecTools Status
+
+[服務總覽](https://status.sectools.tw/) · [情資更新](https://status.sectools.tw/#feeds) · [事件紀錄](https://status.sectools.tw/#incidents)
+
+監測 SecTools 公開網站入口與新聞、IOC、CVE 的資料更新狀態。支援網域搜尋、裝置上的關注清單、各站連結、深色模式與 7、30、90 天統計。原創天際線由 scripts/landscape.py 生成。介面參考 [OpenAI Status](https://status.openai.com/) 的概覽和 [GitHub Status](https://www.githubstatus.com/) 的可用率歷史，另列出來源時效與觀測缺口。
+
+## 資料如何產生
+
+- GitHub Pages 提供靜態頁。由 Cloudflare Workers 每分鐘檢查固定清單的五分之一，單站預定每五分鐘檢查一次。只發出公開 HTTPS 請求，拒絕跟隨轉址。首頁檢查採 HEAD，www 比對主站轉址，列車服務採專用的 GET 健康端點。
+- 查詢 API 只讀取 D1 的五批摘要。訪客無法提供目標或觸發檢查。一般讀取最多快取 45 秒，瀏覽器前景每分鐘刷新。超過 16 分鐘未觀測會改為未知。瀏覽器可保留最近一次摘要，離線備援的初始觀測另附時間戳記。
+- 首次失敗進入確認中。連續兩次失敗才記為異常，間隔超過 750 秒重新確認。恢復時記錄第一次成功時間。網站存活僅反映監測點入口回應。存取被限制及沒有樣本的時段不計入可用率。
+- 台北時間每日統計保留 90 天，每項服務保留至多 50 件近期事件及最近兩小時內至多 24 次檢查。可用率為有效樣本的成功比例，無資料不補值。D1 寫入不含 IP、回應本文或訪客查詢內容。
+- 情資狀態來自新聞站和漏洞站的 data/health.json，以及 IOC 的 data/meta.json。判讀資料同步日與來源個別成功狀態。過期門檻分別為新聞 12 小時、IOC 18 小時及漏洞 72 小時。上游發布日可能早於本站檢查日。日誌分析完全在本機執行，列為網站、不列入外部情資管道。
+
+## 維護方式
+
+調整 catalog.tsv 之後執行下列命令。監測目標按順序分批，新增項目建議附加在最後，以免改變分批及歷史資料的對應。調動現有項目前先遷移該站歷史資料。網站不會擅自收錄未知 DNS 記錄。
+
+```sh
+node scripts/catalog.mjs
+node --check web/app.js
+node --test tests/*.test.mjs
+python3 scripts/build.py
+python3 -m http.server 18455 --bind 127.0.0.1 --directory _site
+```
+
+正式部署分開處理。GitHub Actions 測試並發布 web 目錄的建置產物。監測程式由 Cloudflare 儀表板部署 monitor/worker.mjs，略去僅供測試的具名匯出列，保留 default 匯出。綁定專用 D1 至 HEALTH，排程為每分鐘。不要把憑證放在專案。預覽來源不在正式 API 的 CORS 清單內，本機預覽可使用帶時間的初始觀測。更新備援檔可在可信任環境手動執行 node scripts/observe.mjs。
+
+若 GitHub Pages、Cloudflare 或監測網路同時異常，頁面可能無法取得最新資料。
