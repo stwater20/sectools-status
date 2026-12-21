@@ -1,6 +1,8 @@
 // SecTools Status. The fixed inventory is compiled from catalog.tsv.
 // Only the timer probes. A public request can only read a saved summary.
-const SITES = 'root tools osint research www data status cve news intel logs bosucall password infosec-quotes misp-zh octi-zh taiwan-security-deadlines footprint fact cyber-detective gacha-sho ais3-2026 train rail-api youbike taxi tpe-trash-countdown ntpc-trash-countdown oil-price typhoon central-mountain-range taiwan-holiday-countdown taiwan-view trend election stockcoaster wows ship airplane car tesla-roadster fines aquarium breakfast beef-noodle-4am coffee evo marble-run type gold-hand-training attention button agent-lab algorithm citation dualread exam misleading packet outage paper-playground cant-write-my-paper still-under-review we-are-pleased-to-inform-you we-regret-to-inform-you thesis-defense-survival mmhone bookmark-atlas city-soundscape discharge five-hour-temple hair life-paths mouse parallel rhythm-line sign storage street subscription sunlight timezone will-it-fit seating-map wedding-planner wedding-venues'.split(' ');
+const SITES = 'root tools osint research www data status cve news intel logs bosucall password infosec-quotes misp-zh octi-zh taiwan-security-deadlines footprint fact cyber-detective gacha-sho ais3-2026 train rail-api taxi tpe-trash-countdown ntpc-trash-countdown oil-price typhoon central-mountain-range taiwan-holiday-countdown taiwan-view trend election stockcoaster wows ship airplane car tesla-roadster fines aquarium breakfast beef-noodle-4am coffee evo marble-run type gold-hand-training attention button agent-lab algorithm citation dualread exam misleading packet outage paper-playground cant-write-my-paper still-under-review we-are-pleased-to-inform-you we-regret-to-inform-you thesis-defense-survival mmhone bookmark-atlas city-soundscape discharge five-hour-temple hair life-paths mouse parallel rhythm-line sign storage street subscription sunlight timezone will-it-fit seating-map wedding-planner wedding-venues'.split(' ');
+// Each site keeps its D1 partition when another site is retired or reordered.
+const PARTS = '0123401234012340123401230123401234012340123401234012340123401234012340123401234012340';
 const BATCHES=5;
 const GROUPS=['news','intel','cve'];
 const LIMITS={cve:72,news:12,intel:18};
@@ -84,8 +86,8 @@ function record(prev,result,now,isFeed=false){
   s.at=now;s.last=result;
   return s;
 }
-async function sample(part,previous,now,inventory=SITES){
-  const sites={}, rows=inventory.filter((_,i)=>i%BATCHES===part);
+async function sample(part,previous,now){
+  const sites={}, rows=SITES.filter((_,i)=>Number(PARTS[i])===part);
   let pos=0;
   async function run(){
     while(pos<rows.length){
@@ -138,5 +140,5 @@ async function read(request,env,ctx){
     return response;
   }catch{return new Response('{"error":"unavailable"}',{status:503,headers:{...headers,'Cache-Control':'no-store'}})}
 }
-export {SITES,record,check,feed,sample,day,scheduled,read};
+export {SITES,PARTS,record,check,feed,sample,day,scheduled,read};
 export default {scheduled,fetch:read};

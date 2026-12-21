@@ -1,92 +1,91 @@
 主站與服務
-root SecTools 主站
-tools 資安工具箱
-osint OSINT Lab
-research 研知研究工具
-www 主站轉址
-data 台灣公開資料入口
-status 服務狀態頁
+root	0	SecTools 主站
+tools	1	資安工具箱
+osint	2	OSINT Lab
+research	3	研知研究工具
+www	4	主站轉址
+data	0	台灣公開資料入口
+status	1	服務狀態頁
 資安與情資
-cve CVE 漏洞情報
-news 資安新聞
-intel IOC 威脅指標
-logs 日誌分析室
-bosucall 無事 Call
-password 密碼安全檢測
-infosec-quotes 資安語錄
-misp-zh MISP 繁體手冊
-octi-zh OpenCTI 繁體教學
-taiwan-security-deadlines 資安活動行事曆
-footprint 數位足跡
-fact 轉傳之前先查證
-cyber-detective 資安偵探社
-gacha-sho 資安扭蛋機
-ais3-2026 AIS3 2026
+cve	2	CVE 漏洞情報
+news	3	資安新聞
+intel	4	IOC 威脅指標
+logs	0	日誌分析室
+bosucall	1	無事 Call
+password	2	密碼安全檢測
+infosec-quotes	3	資安語錄
+misp-zh	4	MISP 繁體手冊
+octi-zh	0	OpenCTI 繁體教學
+taiwan-security-deadlines	1	資安活動行事曆
+footprint	2	數位足跡
+fact	3	轉傳之前先查證
+cyber-detective	4	資安偵探社
+gacha-sho	0	資安扭蛋機
+ais3-2026	1	AIS3 2026
 交通與台灣資訊
-train 火車駕駛模擬器
-rail-api 列車即時資料介面
-youbike YouBike
-taxi 跳表計程車
-tpe-trash-countdown 台北垃圾車
-ntpc-trash-countdown 新北垃圾車
-oil-price 油價預測
-typhoon 颱風假機率
-central-mountain-range 中央山脈與颱風
-taiwan-holiday-countdown 台灣連假倒數
-taiwan-view 島嶼此刻
-trend 台灣即時熱搜
-election 九合一選舉結果
-stockcoaster 股市雲霄飛車
+train	2	火車駕駛模擬器
+rail-api	3	列車即時資料介面
+taxi	0	跳表計程車
+tpe-trash-countdown	1	台北垃圾車
+ntpc-trash-countdown	2	新北垃圾車
+oil-price	3	油價預測
+typhoon	4	颱風假機率
+central-mountain-range	0	中央山脈與颱風
+taiwan-holiday-countdown	1	台灣連假倒數
+taiwan-view	2	島嶼此刻
+trend	3	台灣即時熱搜
+election	4	九合一選舉結果
+stockcoaster	0	股市雲霄飛車
 遊戲與模擬
-wows WoWS 戰績查詢
-ship 蒼海艦誌
-airplane 飛向日本
-car 停好停滿
-tesla-roadster 極速電能狂飆
-fines 罰單物語
-aquarium 台灣水族箱
-breakfast 早餐店阿姨模擬器
-beef-noodle-4am 半夜四點牛肉麵
-coffee 咖啡沖煮模擬器
-evo 進化狂奔
-marble-run 木軌彈珠工坊
-type 字刃勇者
-gold-hand-training 金手培訓
-attention 注意力測試中心
-button 沒用按鈕
+wows	1	WoWS 戰績查詢
+ship	2	蒼海艦誌
+airplane	3	飛向日本
+car	4	停好停滿
+tesla-roadster	0	極速電能狂飆
+fines	1	罰單物語
+aquarium	2	台灣水族箱
+breakfast	3	早餐店阿姨模擬器
+beef-noodle-4am	4	半夜四點牛肉麵
+coffee	0	咖啡沖煮模擬器
+evo	1	進化狂奔
+marble-run	2	木軌彈珠工坊
+type	3	字刃勇者
+gold-hand-training	4	金手培訓
+attention	0	注意力測試中心
+button	1	沒用按鈕
 研究與學習
-agent-lab AI 行為觀察室
-algorithm 演算法慢慢來
-citation 論文引用宇宙
-dualread 雙讀 DualRead
-exam 考試倒數
-misleading 統計圖表實驗
-packet 一封封包的旅行
-outage 網際網路停電了
-paper-playground 論文遊樂場
-cant-write-my-paper 論文寫不出來
-still-under-review 論文審查倒數
-we-are-pleased-to-inform-you 論文錄取賀詞
-we-regret-to-inform-you 論文拒稿語錄
-thesis-defense-survival 口試生存語錄
-mmhone 神經發展評估系統
+agent-lab	2	AI 行為觀察室
+algorithm	3	演算法慢慢來
+citation	4	論文引用宇宙
+dualread	0	雙讀 DualRead
+exam	1	考試倒數
+misleading	2	統計圖表實驗
+packet	3	一封封包的旅行
+outage	4	網際網路停電了
+paper-playground	0	論文遊樂場
+cant-write-my-paper	1	論文寫不出來
+still-under-review	2	論文審查倒數
+we-are-pleased-to-inform-you	3	論文錄取賀詞
+we-regret-to-inform-you	4	論文拒稿語錄
+thesis-defense-survival	0	口試生存語錄
+mmhone	1	神經發展評估系統
 生活與創作
-bookmark-atlas 書籤星圖
-city-soundscape 暮聲 DUSK FM
-discharge 退伍倒數
-five-hour-temple 五小時宮
-hair 髮色模擬
-life-paths 人生分岔路
-mouse 萬物皆可移動
-parallel 平行人生博物館
-rhythm-line ORBIT 音樂地球
-sign 台灣招牌製造機
-storage 數位生活大掃除
-street 台灣街景製造所
-subscription 訂閱費黑洞
-sunlight 日光室
-timezone 跨時區空檔地圖
-will-it-fit 搬得進去嗎
-seating-map 席間婚禮座位表
-wedding-planner 婚禮籌備指南
-wedding-venues 婚宴飯店比較
+bookmark-atlas	2	書籤星圖
+city-soundscape	3	暮聲 DUSK FM
+discharge	4	退伍倒數
+five-hour-temple	0	五小時宮
+hair	1	髮色模擬
+life-paths	2	人生分岔路
+mouse	3	萬物皆可移動
+parallel	4	平行人生博物館
+rhythm-line	0	ORBIT 音樂地球
+sign	1	台灣招牌製造機
+storage	2	數位生活大掃除
+street	3	台灣街景製造所
+subscription	4	訂閱費黑洞
+sunlight	0	日光室
+timezone	1	跨時區空檔地圖
+will-it-fit	2	搬得進去嗎
+seating-map	3	席間婚禮座位表
+wedding-planner	4	婚禮籌備指南
+wedding-venues	0	婚宴飯店比較

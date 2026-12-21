@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SITES,record,check,feed,sample,day,scheduled,read} from '../monitor/worker.mjs';
+import {SITES,PARTS,record,check,feed,sample,day,scheduled,read} from '../monitor/worker.mjs';
 import UI from '../web/logic.js';
 const now=1797818400;
 const inventory=JSON.parse(readFileSync('web/catalog.js','utf8').split(' = ')[1].trim().slice(0,-1));
@@ -9,7 +9,9 @@ test('all inventory entries match static names and fit five batches',()=>{
   assert.deepEqual(SITES,inventory.services.map(s=>s.id));
   assert.equal(SITES.length,new Set(SITES).size);
   for(const id of SITES)assert.match(id,/^[a-z0-9-]+$/);
-  assert.ok(Math.ceil(SITES.length/5)+4<50);
+  assert.equal(PARTS.length,SITES.length);
+  assert.match(PARTS,/^[0-4]+$/);
+  for(let n=0;n<5;n++)assert.ok(SITES.filter((_,i)=>Number(PARTS[i])===n).length+4<50);
 });
 test('only consecutive time-bounded failures confirm an incident',()=>{
   let r=record(null,1,now);
@@ -84,11 +86,16 @@ test('a scheduled minute updates exactly one partition',async t=>{
   assert.equal(saved.length,1);
   const [part,,payload]=saved[0];
   assert.equal(part,4);
-  assert.deepEqual(Object.keys(JSON.parse(payload).sites).sort(),SITES.filter((_,i)=>i%5===4).sort());
+  assert.deepEqual(Object.keys(JSON.parse(payload).sites).sort(),SITES.filter((_,i)=>Number(PARTS[i])===4).sort());
 });
 test('baseline is an observation of our own catalog without error bodies or credentials',()=>{
   const raw=JSON.parse(readFileSync('web/observation.json'));
   assert.equal(raw.batches.length,5);
-  for(const b of raw.batches)for(const k of Object.keys(b.sites))assert.ok(SITES.includes(k));
+  for(const b of raw.batches){
+    for(const k of Object.keys(b.sites)){
+      assert.ok(SITES.includes(k));
+      assert.equal(Number(PARTS[SITES.indexOf(k)]),b.part,'changing a D1 partition loses history');
+    }
+  }
   assert.doesNotMatch(JSON.stringify(raw),/Bearer |https?:\/\/|<script|cookie|token=/i);
 });

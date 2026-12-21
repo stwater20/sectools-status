@@ -121,11 +121,6 @@ window.catalog = {
    "group": "交通與台灣資訊"
   },
   {
-   "id": "youbike",
-   "name": "YouBike",
-   "group": "交通與台灣資訊"
-  },
-  {
    "id": "taxi",
    "name": "跳表計程車",
    "group": "交通與台灣資訊"
