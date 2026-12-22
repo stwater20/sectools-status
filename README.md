@@ -4,6 +4,12 @@
 
 監測 SecTools 公開網站入口與新聞、IOC、CVE 的資料更新狀態。支援網域搜尋、裝置上的關注清單、各站連結、深色模式與 7、30、90 天統計。原創天際線由 scripts/landscape.py 生成。介面參考 [OpenAI Status](https://status.openai.com/) 的概覽和 [GitHub Status](https://www.githubstatus.com/) 的可用率歷史，另列出來源時效與觀測缺口。
 
+## 台北河畔
+
+按「看全景」可以切換晨光、夕照、星夜。在天空點一下會升起一束煙火，也可以用「放煙火」按鈕看一組連發煙火。手機全景可以左右滑動。101 塔頂燈號跟隨整體服務狀態，文字與圖示仍以首頁摘要為準。
+
+插畫由 `scripts/landscape.py` 和 `scripts/transit.py` 在建置時產生，直接嵌入 HTML。背景用 CSS 驅動，煙火只在觸發期間繪製。離開畫面會暫停，系統開啟「減少動態效果」時預設靜止。時段和暫停偏好存在本機，切換網站深淺色時會重新配對插畫時段。插畫不另外查詢監測服務。
+
 ## 資料如何產生
 
 - GitHub Pages 提供靜態頁。由 Cloudflare Workers 每分鐘檢查固定清單的五分之一，單站預定每五分鐘檢查一次。只發出公開 HTTPS 請求，拒絕跟隨轉址。首頁檢查採 HEAD，www 比對主站轉址，列車服務採專用的 GET 健康端點。
@@ -19,6 +25,7 @@
 ```sh
 node scripts/catalog.mjs
 node --check web/app.js
+node --check web/city.js
 node --test tests/*.test.mjs
 python3 scripts/build.py
 python3 -m http.server 18455 --bind 127.0.0.1 --directory _site

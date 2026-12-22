@@ -22,9 +22,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./brand.svg">
 <link rel="stylesheet" href="./status.css">
+<link rel="stylesheet" href="./city.css">
 <script defer src="./catalog.js"></script>
 <script defer src="./logic.js"></script>
 <script defer src="./app.js"></script>
+<script defer src="./city.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到狀態總覽</a>
@@ -37,7 +39,9 @@
 <div class="sync"><div><span id="dot"></span><span id="stamp" role="status">正在讀取監測紀錄</span><span class="auto">每分鐘自動重新整理</span></div><button id="refresh" data-act="refresh"><span data-i="reload"></span>重新整理</button></div>
 <div id="warn" role="alert" hidden></div>
 <section id="hero" class="hero" aria-label="整體服務狀態">
-<div class="art" aria-hidden="true"></div>
+<div class="art" id="vista" aria-hidden="true">
+  <div class="postcard still" id="taipei"><!-- panorama --><canvas hidden></canvas></div>
+</div>
 <div class="overline" id="badge">SECTOOLS STATUS</div>
 <h1 id="headline">讀取服務狀態中</h1>
 <p id="brief">監測每個網站及情資來源的更新情形。</p>
@@ -45,6 +49,12 @@
 <button data-act="healthy"><small>正常運作網站</small><strong id="siteCount">—</strong></button>
 <button data-act="feeds"><small>正常更新管道</small><strong id="feedCount">—</strong></button>
 <button data-act="uptime"><small id="uptimeLabel">近 30 天可用率</small><strong id="rate">—</strong></button>
+</div>
+<div class="cityTools" hidden>
+  <button type="button" class="motion" aria-label="暫停動畫"></button>
+  <button type="button" id="openCity" aria-haspopup="dialog" aria-controls="city">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>看全景
+  </button>
 </div>
 </section>
 <noscript>請啟用 JavaScript 以查看動態服務狀態。<a href="./observation.json">下載初始監測摘要</a></noscript>
@@ -66,6 +76,25 @@
 </main>
 <footer class="wrap"><span>© SecTools.tw　·　時間以台灣時間顯示</span><div><a href="https://sectools.tw/">SecTools 主站</a><a href="https://github.com/stwater20/sectools-status">GitHub</a><button data-act="about">監測方式</button></div></footer>
 <dialog aria-labelledby="dialogTitle" id="panel"><div class="panelTop"><h2 id="dialogTitle"></h2><button aria-label="關閉視窗" data-act="close"><span data-i="x"></span></button></div><div id="body"></div></dialog>
+<dialog id="city" aria-labelledby="cityName">
+  <div class="cityTop">
+    <h2 id="cityName">台北河畔</h2>
+    <span id="cityHint" lang="en">TAIPEI · 25°02′ N</span>
+    <button type="button" id="cityClose" aria-label="關閉全景" autofocus>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="panorama" role="img" aria-label="台北河畔全景插畫，捷運駛過大橋，渡輪經過台北 101 和摩天輪。"></div>
+  <div class="cityBar">
+    <div class="scenes" role="group" aria-label="插畫時段">
+      <button type="button" data-sky="dawn">晨光</button>
+      <button type="button" data-sky="sunset">夕照</button>
+      <button type="button" data-sky="night">星夜</button>
+    </div>
+    <button type="button" class="motion" aria-label="暫停動畫"></button>
+    <button type="button" id="celebrate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 1q0 9-8 9 8 0 8 9 0-9 8-9-8 0-8-9ZM19 14v8m-4-4h8M18 2v4m-2-2h4"/></svg>放煙火</button>
+  </div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 </body>
 </html>

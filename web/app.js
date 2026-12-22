@@ -343,7 +343,7 @@ $('panel').addEventListener('click',e=>{
 $('search').oninput=directory;
 window.addEventListener('hashchange',route);
 window.addEventListener('keydown',e=>{
-  if(e.key==='/'&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!$('panel').open&&view==='overview'&&e.target!==$('search')){
+  if(e.key==='/'&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!document.querySelector('dialog[open]')&&view==='overview'&&e.target!==$('search')){
     e.preventDefault();$('search').focus();
   }
 });

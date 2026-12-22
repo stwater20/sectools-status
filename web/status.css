@@ -48,9 +48,6 @@ nav a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:
 #refresh .ic{width:16px}
 #warn,.alert{padding:11px 15px;background:var(--warn-bg);color:var(--warn);font-size:14px;border-radius:10px;margin-bottom:16px}
 .hero{isolation:isolate;position:relative;overflow:hidden;border-radius:22px;background:var(--hero);padding:33px 40px 34px;min-height:274px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;box-shadow:inset 0 0 0 1px #3f7e8412}
-.art{position:absolute;inset:0 0 0 30%;background:url(./coast.svg) center bottom/cover no-repeat;z-index:-2}
-.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--hero) 0%,var(--hero) 33%,var(--hero-mask) 65%)}
-[data-mode=dark] .art{filter:brightness(.59) saturate(.7) hue-rotate(20deg)}
 h1{font-size:clamp(30px,3.1vw,39px);line-height:1.32;letter-spacing:-.044em;font-weight:740;margin:10px 0 6px}
 .overline{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:660;color:var(--ok)}
 [data-state=check] .overline{color:var(--warn)}
@@ -221,10 +218,9 @@ dialog::backdrop{background:#091e307a;backdrop-filter:blur(3px)}
  .layout{grid-template-columns:minmax(0,1fr) 310px;gap:18px}
  .gHead{gap:11px;padding:15px}.strip{width:110px;gap:2px;margin:0}
  .card{padding-inline:15px}.site{gap:8px}.mini{width:29%;gap:6px;margin:0}
- .hero{padding:28px 30px;min-height:253px}.art{background-position:66% 100%}
+ .hero{padding:28px 30px;min-height:253px}
  .stats button+button{margin-left:13px;padding-left:17px}
  .stats button{min-width:109px}.stats button>strong{font-size:26px}
- .hero:after{background:linear-gradient(90deg,var(--hero) 36%,var(--hero-mask) 70%)}
 }
 @media(max-width:890px){
  .layout{display:flex;flex-direction:column;align-items:stretch;gap:26px}
@@ -236,8 +232,6 @@ dialog::backdrop{background:#091e307a;backdrop-filter:blur(3px)}
  .feedLayout{grid-template-columns:1fr}.feedIndex{position:static}
  .topIn{gap:12px}.actions{gap:6px}#how span{display:none}#how{width:36px}
  nav{gap:24px}.logo{font-size:20px}.logo span{font-size:15px;margin-left:11px;padding-left:11px}
- .hero:after{background:linear-gradient(90deg,var(--hero) 38%,var(--hero-mask) 82%)}
- .art{background-position:66% 100%}
  .stats button{min-width:96px}.stats button+button{margin-left:8px;padding-left:13px}
  .stats button>strong{font-size:24px}.stats button>strong small{font-size:16px}
  .strip{width:160px;gap:3px}.mini{width:34%}
@@ -254,8 +248,6 @@ dialog::backdrop{background:#091e307a;backdrop-filter:blur(3px)}
  .hero{min-height:0;padding:22px 20px 19px;border-radius:17px}
  h1{font-size:27px;max-width:85%;margin:8px 0 5px}
  #brief{font-size:13px;max-width:74%;min-height:41px;line-height:1.55}
- .art{inset:0 0 0 20%;background-size:auto 90%;background-position:88% 80%}
- .hero:after{background:linear-gradient(0deg,var(--hero) 0%,var(--hero) 26%,var(--hero-mask) 56%),linear-gradient(90deg,var(--hero) 27%,var(--hero-mask) 95%)}
  .stats{margin-top:22px;width:100%;justify-content:space-between}
  .stats button{min-width:0;flex:1}
  .stats button+button{padding-left:15px;margin-left:7px}
@@ -303,7 +295,6 @@ dialog::backdrop{background:#091e307a;backdrop-filter:blur(3px)}
  #filters button{font-size:12px;padding-inline:7px}
  #expand{font-size:12px}.gHead{gap:8px}.gName b{font-size:14px}
  .gHead .tag,.sourceBlock .tag{padding:3px 6px}
- .art{background-size:auto 79%;background-position:84% 55%}
 }
 @media(max-width:370px){
  .wrap{width:calc(100% - 22px)}.logo{font-size:19px}
@@ -315,12 +306,9 @@ dialog::backdrop{background:#091e307a;backdrop-filter:blur(3px)}
 }
 
 @media(max-width:700px){
- .art{inset:0;background-size:auto 100%;background-position:77% 50%}
- .hero:after{background:linear-gradient(0deg,var(--hero) 0%,var(--hero) 25%,var(--hero-mask) 55%),linear-gradient(90deg,var(--hero) 18%,color-mix(in srgb,var(--hero) 92%,transparent) 35%,var(--hero-mask) 90%)}
  #brief{max-width:69%;text-wrap:balance}
 }
 @media(max-width:425px){
- .art{background-position:69% center}
  #brief{font-size:12px}
 }
 
