@@ -70,6 +70,21 @@ const Monitor=(()=>{
     return slots;
   }
   const url=id=>'https://'+(id==='root'?'':id+'.')+'sectools.tw/'+(id==='rail-api'?'health':'');
-  return {normalize,stats,day,pct,url,stale,states,thresholds,recentSlots};
+  // Match absolute links locally without retaining their path, query or credentials.
+  function matchSites(sites, input){
+    const raw=input.normalize('NFKC').trim().toLowerCase();
+    if(/^(?:https?:\/\/|(?:[\w.-]+\.)?sectools\.tw(?:[/?#:]|$))/.test(raw)){
+      try {
+        const link=new URL(raw.includes('://')?raw:'https://'+raw);
+        return sites.filter(s=>url(s.id).split('/')[2]===link.hostname.replace(/\.$/,''));
+      }catch{return []}
+    }
+    const terms=raw.replaceAll('臺','台').split(/\s+/);
+    return sites.filter(s=>{
+      const key=(s.name+' '+s.group+' '+url(s.id).split('/')[2]).normalize('NFKC').toLowerCase().replaceAll('臺','台');
+      return terms.every(t=>key.includes(t));
+    });
+  }
+  return {matchSites,normalize,stats,day,pct,url,stale,states,thresholds,recentSlots};
 })();
 if(typeof module!=='undefined')module.exports=Monitor;

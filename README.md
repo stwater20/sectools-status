@@ -1,14 +1,20 @@
 # SecTools Status
 
-[服務總覽](https://status.sectools.tw/) · [情資更新](https://status.sectools.tw/#feeds) · [事件紀錄](https://status.sectools.tw/#incidents)
+[服務總覽](https://status.sectools.tw/) · [情資更新](https://status.sectools.tw/feeds/) · [事件紀錄](https://status.sectools.tw/incidents/) · [監測指南](https://status.sectools.tw/guide/)
 
 監測 SecTools 公開網站入口與新聞、IOC、CVE 的資料更新狀態。支援網域搜尋、裝置上的關注清單、各站連結、深色模式與 7、30、90 天統計。原創天際線由 scripts/landscape.py 生成。介面參考 [OpenAI Status](https://status.openai.com/) 的概覽和 [GitHub Status](https://www.githubstatus.com/) 的可用率歷史，另列出來源時效與觀測缺口。
+
+## 查詢與分享
+
+- 貼上網址時只比對監測清單的網域。關注網站後，可比較各站的可用率、失敗次數及有紀錄的天數。
+- 事件清單預設顯示近 7 天，可篩選 24 小時、7 天、30 天或 90 天。圖上選取時段只顯示該時段新增的事件。CSV 會包含所有符合條件的紀錄。情資事件以整個管道為單位。
+- 建置會產生四個有獨立網址、標題、摘要、導覽與結構化資料的頁面。監測指南和常見問題直接寫入 HTML。只有取得監測結果後才會顯示即時狀態。`#feeds` 與 `#incidents` 舊連結會前往對應頁面。
 
 ## 台北河畔
 
 按「看全景」可以切換晨光、夕照、星夜。在天空點一下會升起一束煙火，也可以用「放煙火」按鈕看一組連發煙火。手機全景可以左右滑動。101 塔頂燈號跟隨整體服務狀態，文字與圖示仍以首頁摘要為準。
 
-插畫由 `scripts/landscape.py` 和 `scripts/transit.py` 在建置時產生，直接嵌入 HTML。背景用 CSS 驅動，煙火只在觸發期間繪製。離開畫面會暫停，系統開啟「減少動態效果」時預設靜止。時段和暫停偏好存在本機，切換網站深淺色時會重新配對插畫時段。插畫不另外查詢監測服務。
+插畫由 `scripts/landscape.py` 和 `scripts/transit.py` 在建置時產生，直接嵌入 HTML。背景用 CSS 驅動，煙火只在觸發期間繪製。離開畫面會暫停，系統開啟「減少動態效果」時預設靜止。自動模式以台北時間 06 時、16 時、19 時切換晨光、夕照與星夜。插畫時段與介面深淺色分開設定。可下載 2300 × 1000 的 PNG，產圖只用到這個瀏覽器。插畫不另外查詢監測服務。
 
 ## 資料如何產生
 
@@ -26,6 +32,7 @@
 node scripts/catalog.mjs
 node --check web/app.js
 node --check web/city.js
+node --check web/incident.js
 node --test tests/*.test.mjs
 python3 scripts/build.py
 python3 -m http.server 18455 --bind 127.0.0.1 --directory _site

@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Riverbank · the eight lanterns of Taipei 101 -->
+  <symbol id="district-0" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="dc-evening" x2="0" y2="1"><stop stop-color="#83c7dc"/><stop offset=".4" stop-color="#ffb093"/><stop offset=".76" stop-color="#ffdc93"/></linearGradient>
+      <g id="dc-storey">
+        <path fill="#193953" d="M-7 0l5-1 9 1-1.5 4-7.5-.6-3.5.6Z"/>
+        <path fill="#498798" d="M-7 0l5-1v4.4l-3.5.6Z"/>
+        <path fill="none" stroke="#ffdb94" stroke-width=".85" d="M-7 0l5-1 9 1"/>
+      </g>
+    </defs>
+    <path fill="url(#dc-evening)" d="M0 0h100v72H0z"/>
+    <circle cx="34" cy="33" r="17" fill="#ffda98"/>
+    <circle cx="34" cy="33" r="13.6" fill="#fff4bd"/>
+    <path fill="#fff4da" d="M0 9q7-3 11 4 6-2 8 3l12 1-31 1zm71 14 9-2q3-6 8-3 3-8 12-8v14zM23 30l19-.9 6 1.4z"/>
+    <path fill="#c97d81" d="M0 26l8 7 6-3 20 15 8-6 15 3 17-14 8 5 18-7v38H0z"/>
+    <path fill="#805e83" d="M0 38l25 7 4-2 11 4 21-3 21-8 18 5v20H0z"/>
+    <path fill="#414875" d="M0 36h9v8h5v-5h5v13h5v-6h4V35l6 3v13h4V41h5v7h8v8h9v-7h4V37h4v-2h5v10h6v-4h12V29h9v34H0z"/>
+    <path fill="#296278" d="M14 39h2v13h-2zm14-4 2 1v14h-2zm36 2h2v15h-2zm14 4h3v12h-3z"/>
+    <path fill="#ffce87" d="M15 43h3v1h-3zm14-4h4v1h-4zm0 3h4v1h-4zm11 2h2v1h-2zm26-4h5v1h-5zm0 3h5v1h-5zm13 1h8v1h-8z"/>
+    <g transform="translate(54 0)">
+      <path fill="#183850" d="M-.8 8h1.6v6H2v3h2v3h-8v-3h2v-3h1.2zM-5 49H5l3 11H-8Z"/>
+      <path fill="#498798" d="M-5 49h3v11h-6Z"/>
+      <circle cy="8" r="1.6" fill="#fffce2"/>
+      <use href="#dc-storey" y="20"/><use href="#dc-storey" y="24"/>
+      <use href="#dc-storey" y="28"/><use href="#dc-storey" y="32"/>
+      <use href="#dc-storey" y="36"/><use href="#dc-storey" y="40"/>
+      <use href="#dc-storey" y="44"/><use href="#dc-storey" y="48"/>
+      <circle cx="-2" cy="54" r="1.4" fill="#ffc467"/>
+    </g>
+    <path fill="#163551" d="M0 46h8v4h9v-2h5v7h3v-4h7v-3h4v7h6v-5h4v7h16v-4h5v-6h8v6h9v-6h6v-5h10v19H0z"/>
+    <path fill="#4990a0" d="M0 59h100v13H0z"/>
+    <path fill="#ffbb77" d="M0 59h100v1H0zm13 2h44l-20 1H13zm10 3 30-1-6 2H23zm5 3h10l-1 1H24zm51-5h18l-10 1z"/>
+    <path fill="#1a3e5d" d="M48 61h12l-3 2H46zm5 4h11l-8 1H45zm-4 4h10l-1 1H45Z"/>
+    <path fill="#0e2941" d="M0 50q8-1 12 9 9-1 11 6 6-1 10 7H0zm100 0q-12-2-16 8-10-2-14 8-5-1-9 6h39Z"/>
+  </symbol>
+
+  <!-- Radio observatory · signal over the foothills -->
+  <symbol id="district-1" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="dc-radio" x2="0" y2="1"><stop stop-color="#132859"/><stop offset=".55" stop-color="#315da3"/><stop offset=".85" stop-color="#52d6c1"/></linearGradient>
+    </defs>
+    <path fill="url(#dc-radio)" d="M0 0h100v72H0z"/>
+    <path fill="#fff2bd" d="M19 8q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5zm54 19q0 4 3 4-3 0-3 4 0-4-3-4 3 0 3-4zM7 24h2v2H7zm35-11h2v2h-2zm44-2h1v1h-1zM16 37h1v1h-1zm66 4h1v1h-1zM34 6h1v1h-1zm30 33h1.5v1.5H64zm-51-29h1v1h-1z"/>
+    <path fill="#89ecf4" d="M31 24 53 5 33 24z" opacity=".55"/>
+    <circle cx="32" cy="24" r="1.3" fill="#bdf8fc"/>
+    <path fill="#4f829c" d="M0 48l15-5 7 6 10-2 13 7 24-12 6 5 13-5 12-7v30H0z"/>
+    <path fill="#295080" d="M0 43l21 8 6-2 12 9h25l16-8 8 1 12-6v26H0z"/>
+    <path fill="#12294c" d="M0 59h10v-5h4v2h7v3h9v-4h9l4-10 10 2 4 8h10v4h5v-5h4v-4h6v4h12v-5h6v23H0z"/>
+    <path fill="#65c2cb" d="M44 46l6 1-6 11h-6z"/>
+    <path stroke="#91f6e7" stroke-width="1.8" fill="none" stroke-linecap="round" d="M56 15q7 1 9 8M57 10q11 1 13 13M61 6q12 2 14 13"/>
+    <path fill="#12294c" d="M27 17Q24 58 64 45Z"/>
+    <path fill="#72bbcd" d="M27 17Q29 55 64 45Z"/>
+    <path fill="#c2f6f0" d="M27 17q12 32 37 28Z"/>
+    <path fill="#214875" d="M27 17q18 6 37 28-23-7-37-28Z"/>
+    <path fill="none" stroke="#d5fcf7" stroke-width="1.6" d="M27 17q18 6 37 28-23-7-37-28ZM35 23l18-1-1 15m-7-6 8-9"/>
+    <circle cx="54" cy="21" r="3.3" fill="#ffba72"/>
+    <circle cx="54" cy="21" r="1.6" fill="#fff6c4"/>
+    <path fill="#0b193a" d="M0 65l23-5 14-1v-4h21v4l20 2 22 6v5H0z"/>
+    <path fill="none" stroke="#ffcb79" stroke-width="1.6" stroke-dasharray="3 2" d="M7 57h10m56 0h14M39 58h15M21 65h9"/>
+  </symbol>
+
+  <!-- Rail · the valley line -->
+  <symbol id="district-2" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="dc-valley" x2="0" y2="1"><stop stop-color="#53bfdd"/><stop offset=".55" stop-color="#faedbe"/></linearGradient>
+    </defs>
+    <path fill="url(#dc-valley)" d="M0 0h100v72H0z"/>
+    <circle cx="65" cy="20" r="10" fill="#fff9c8"/>
+    <path fill="#fffdec" d="M0 12q6-4 12-2 9-9 15 1 6-2 8 3l10 1H0zm53 10 21-2q4-7 9-3 7-10 17-5v10Z"/>
+    <path fill="#7bb8bc" d="M0 19l17 6 11-3 4 2 14-11 7 6 5-2 5 9 17 7 20-13v44H0z"/>
+    <path fill="#d5ebcf" d="M46 13l-6 10 6-3 5 6-1-5 4 2Z"/>
+    <path fill="#459997" d="M0 19l16 8 6-1 29 19 37-25 12 5v28H0z"/>
+    <path fill="#347279" d="M0 28l11-4 23 17 19 10 34-17 13-8v46H0z"/>
+    <path fill="#7ae0cf" d="M64 48 45 58l23 2q12 3-18 12H28q4-4 27-8l-15-3q-12-3 24-13"/>
+    <path fill="#d3f7d0" d="M49 63h15l-20 5 4-3-11 1z"/>
+    <path fill="#1a425c" d="M0 42h100v6H85q-12 0-12 18h-7q0-17-15-18-15 0-15 18h-7q0-18-14-18H0Z"/>
+    <path fill="none" stroke="#739fa1" stroke-width="1.6" d="M28 60q-2-11-12-11m19 12q2-12 15-12m22 11q1-11 13-11"/>
+    <path fill="#f6d189" d="M0 43h100v1.5H0z"/>
+    <path fill="#193c56" d="M8 31h62q5 0 10 6l4 4-1 2H8Z"/>
+    <path fill="#fffcdf" d="M9 32h60q4 0 8 4l5 5H9Z"/>
+    <path fill="#ee5b33" d="M9 37h62l11 4H9Z"/>
+    <path fill="#213651" d="M13 33h6v3h-6zm8 0h5v3h-5zm7 0h5v3h-5zm10 0h5v3h-5zm7 0h5v3h-5zm7 0h5v3h-5zm7 0h5v3h-5zm9 0h5l5 4h-7zM35 31h1.5v11H35z"/>
+    <path fill="#215451" d="M0 29l5 7 4-16 6 13h-3l9 18h-4l18 21H0zm100-6-4 15-5-7-10 16h3L70 72h30Z"/>
+    <path fill="#12344b" d="M0 32l10 13-5 1 17 16-5-2 12 12H0zm100 0-7 16-4-9-6 15h3L73 72h27z"/>
+  </symbol>
+
+  <!-- Carnival · a wheel above the fairground tents -->
+  <symbol id="district-3" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="dc-fair" x2="0" y2="1"><stop stop-color="#e58da9"/><stop offset=".52" stop-color="#ffc38c"/><stop offset=".9" stop-color="#ffeaa9"/></linearGradient>
+      <g id="dc-car">
+        <path fill="#374064" d="M-4-1Q-4-4 0-4t4 3v3Q4 4 0 4t-4-2Z"/>
+        <rect x="-2.9" y="-2.5" width="5.8" height="5.4" rx="1.8" fill="currentColor"/>
+        <path fill="#fff1c0" d="M-2-1.7h4v2h-4z"/>
+      </g>
+    </defs>
+    <path fill="url(#dc-fair)" d="M0 0h100v72H0z"/>
+    <circle cx="68" cy="31" r="13" fill="#ffe39b"/>
+    <path fill="#fff3cc" d="M0 24q5-6 12-4 4-11 14-3 6-1 10 6l12 2H0zm63-5 9-2q0-5 7-4 8-8 15 1l6 1v5Z"/>
+    <path fill="#bc6981" d="M0 47l17-12 29 14 16-7 12 5 26-14v30H0z"/>
+    <path fill="#714b71" d="M0 46l7-4 3 4q10-6 15 3l22 6q6-7 16-6 6-9 13-4l10-2q7-8 14-7v32H0Z"/>
+    <g transform="translate(48 33)">
+      <g fill="none" stroke="#474162">
+        <circle r="23" stroke-width="2.4"/>
+        <circle r="19.5" stroke="#dc7263" stroke-width="1.5"/>
+        <path d="M0-23v46M-23 0h46M-11.5-20l23 40M-20-11.5l40 23M-20 11.5l40-23M-11.5 20l23-40" stroke-width="1.25"/>
+        <path d="M-12 30 0 0l12 30" stroke="#293559" stroke-width="4"/>
+        <path d="M-11 30 0 0l11 30" stroke="#f48a66" stroke-width="1.3"/>
+      </g>
+      <circle r="5.7" fill="#35395d"/><circle r="4" fill="#ff735d"/><circle r="2.3" fill="#fff2aa"/>
+      <g color="#ec4653">
+        <use href="#dc-car" y="-23"/><use href="#dc-car" y="23"/>
+        <use href="#dc-car" x="20" y="11.5"/><use href="#dc-car" x="-20" y="11.5"/>
+        <use href="#dc-car" x="20" y="-11.5"/><use href="#dc-car" x="-20" y="-11.5"/>
+      </g>
+      <g color="#2599ac">
+        <use href="#dc-car" x="-23"/><use href="#dc-car" x="23"/>
+        <use href="#dc-car" x="11.5" y="-20"/><use href="#dc-car" x="-11.5" y="-20"/>
+        <use href="#dc-car" x="11.5" y="20"/><use href="#dc-car" x="-11.5" y="20"/>
+      </g>
+    </g>
+    <path fill="#313659" d="M0 50q12-4 24 4l13 2q18 1 29-4 7-5 15 0 9-4 19-5v25H0z"/>
+    <path fill="#f4534d" d="M6 59l12-14 12 14zm52 0 17-17 17 17zm17-22 11 3-11 2z"/>
+    <path fill="#ffdc90" d="M14 59l4-14 5 14zm56 0 5-17 6 17zm-7 0 12-17-8 17zm21 0-9-17 13 17z"/>
+    <path fill="#d34b53" d="M10 59h17v9H10zm51 0h28v9H61z"/>
+    <path fill="#512c52" d="M14 60h8v8h-8zm55 0h11v8H69z"/>
+    <path fill="none" stroke="#fff2a6" stroke-dasharray="2.5 2.5" stroke-width="1.8" d="M7 59h24m29 0h31M22 49q21 25 44 2"/>
+    <path fill="#222848" d="M0 61q5-2 11 4l25 2 13-4 25 3q16 1 26-7v13H0Z"/>
+  </symbol>
+
+  <!-- Observatory · a telescope and a ringed planet -->
+  <symbol id="district-4" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="dc-space" x2=".3" y2="1"><stop stop-color="#141e4b"/><stop offset=".52" stop-color="#3d3b84"/><stop offset=".82" stop-color="#aa72af"/><stop offset="1" stop-color="#fdb67b"/></linearGradient>
+      <linearGradient id="dc-planet" x2=".35" y2="1"><stop stop-color="#fff3ab"/><stop offset=".47" stop-color="#ffab70"/><stop offset="1" stop-color="#d74e73"/></linearGradient>
+    </defs>
+    <path fill="url(#dc-space)" d="M0 0h100v72H0z"/>
+    <path fill="#8870c5" opacity=".38" d="M-4 14q55 36 104 8v11Q55 58-4 20Z"/>
+    <path fill="none" stroke="#cfb9f5" stroke-width=".65" d="M3 8q22 21 45 18M76 34q13-1 24-7"/>
+    <path fill="#fff6d1" d="M26 8q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5zm45 28q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5zM9 28h2v2H9zm34-14h1v1h-1zm7 32h2v2h-2zm6-8h1.5v1.5H56zM33 21h1v1h-1zM13 7h1.5v1.5H13zm70 20h2v2h-2zM87 8h1.5v1.5H87zM51 7h1v1h-1zm-32 30h1v1h-1z"/>
+    <g transform="translate(70 18) rotate(-22) scale(.92)">
+      <ellipse rx="20" ry="4.2" stroke="#c6b7f2" stroke-width="2.2" fill="none"/>
+      <circle r="11.3" fill="url(#dc-planet)"/>
+      <path fill="#ffe29d" d="M-10-5Q1-2 10-5l1 2Q0 0-11-3Z"/>
+      <path fill="#a04984" d="M-9 6Q2 10 9 6 0 17-9 6Z"/>
+      <path fill="none" stroke="#ffefb2" stroke-width="2.5" d="M-20 0c0 5.5 40 5.5 40 0"/>
+    </g>
+    <path fill="#62508b" d="M0 40l9 8 10-4 8 7 12-1 13 8 11-8 4 3 18-15 6 3 9-8v39H0z"/>
+    <path fill="#283064" d="M0 49l17 4 21 8 24-3 22-9 5 2 11-8v29H0z"/>
+    <g stroke="#101b3e" stroke-width="3.2" fill="none">
+      <path d="M24 66l12-24 13 23m-13-23v24"/>
+    </g>
+    <g transform="translate(36 40) rotate(-30) scale(.95)">
+      <path fill="#132041" d="M-19-2h9v-2h5v-2h23V6H-5V4h-5V2h-9z"/>
+      <path fill="#88bbd1" d="M-10-2.8H0v5.6h-10Zm6-2h19v9H-4Z"/>
+      <path fill="#fff6d3" d="M-4-5h19v5H-4zm-6 2h6v2h-6Z"/>
+      <path fill="#f8825d" d="M-4-5H0V4h-4zm15 0h4V4h-4z"/>
+      <path fill="#16234a" d="M14-7h5V7h-5zm-35 4h4v6h-4ZM-9-5H5v-3H-9z"/>
+      <path fill="#7deff0" d="M18-6h1.7V6H18Z"/>
+    </g>
+    <circle cx="36" cy="45" r="3.8" fill="#17214a"/><circle cx="36" cy="45" r="1.7" fill="#ffc06c"/>
+    <path fill="#101b3e" d="M0 57q12 0 19 4l12 1 16-1q31 7 53-7v18H0Z"/>
+  </symbol>
+
+  <!-- Coffeehouse · a small shop on a tree-lined street -->
+  <symbol id="district-5" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="dc-cafe" x2="0" y2="1"><stop stop-color="#71c3cf"/><stop offset=".47" stop-color="#ffebba"/></linearGradient>
+    </defs>
+    <path fill="url(#dc-cafe)" d="M0 0h100v72H0z"/>
+    <circle cx="31" cy="18" r="10" fill="#fff5d9"/>
+    <path fill="#fffef0" d="M0 18q9-8 17 0l21 2H0zm58-3q6-3 9-2 7-8 13-2 8-2 10 3h10v2H58Z"/>
+    <path fill="#bf8b73" d="M0 33h10V20h10v16h10v17h46V32h6V21h11v9h7v42H0Z"/>
+    <path fill="#efaa6a" d="M15 37h71v26H15Z"/>
+    <path fill="#ffe6a3" d="M23 27h52v35H23Z"/>
+    <path fill="#793847" d="M42 24V11h6v8l6-6 29 18H20Z"/>
+    <path fill="#d95443" d="M18 32 54 11l31 19-4 3-27-17-34 18Z"/>
+    <path fill="#ffd68a" d="M33 30l21-13 20 13Z"/>
+    <circle cx="54" cy="25" r="3.3" fill="#754143"/>
+    <path fill="#193d4a" d="M27 38h50v24H27z"/>
+    <path fill="#c56b49" d="M30 42h3v16h-3zm13 0h2v16h-2zm13 0h2v16h-2zm7-1h10v21H63z"/>
+    <path fill="#ffcb74" d="M33 43h9v13h-9zm13 0h10v13H46zm19 0h6v10h-6z"/>
+    <path fill="#fff2b7" d="M33 43h7l-7 9zm13 0h7l-7 9z"/>
+    <path fill="#f3533e" d="M24 30h53l5 9q-3 6-8 1-4 5-8 0-4 5-8 0-4 5-8 0-4 5-8 0-4 5-8 0-4 5-8 0-3 4-7 0Z"/>
+    <path fill="#fff1c8" d="M30 30h7l-3 10q-4 5-8 0zm14 0h6v10q-4 5-8 0zm13 0h7l2 10q-4 5-8 0zm13 0h7l5 9q-3 6-8 1z"/>
+    <path fill="#704146" d="M22 29h57v2H22ZM17 61h69v5H17ZM26 56h33v3H26Z"/>
+    <path fill="#ffd084" d="M0 65h100v7H0z"/>
+    <path fill="#398466" d="M0 16q10-6 15-2 12-1 9 9 6 4-2 10-1 6-14 6H0zm100 9q-6-6-16 2-9 2-4 11 0 5 12 5h8z"/>
+    <path fill="#234e47" d="M0 29q9-5 15 3 5-1 6 2l-6 6v17l13-2 7 13H0zm100 5q-9-6-15 3l3 5v14l-11-3-6 16h29z"/>
+    <path fill="#122f41" d="M0 48q15-3 14 10 12-4 13 4 6-4 9 1l5 9H0zm100 1q-11-4-15 7-10 0-8 7-9-3-15 9h38z"/>
+    <path fill="#753e3b" d="M47 54h8l4 12h-2l-1-2H46l-1 2h-2z"/>
+    <path fill="#173f47" d="M48 56h6l1 6h-8z"/>
+    <path stroke="#fff6c7" d="M49 58h4m-4 2h3"/>
+  </symbol>
+</svg>

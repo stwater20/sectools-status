@@ -30,7 +30,7 @@ const icons={
 };
 const icon=n=>'<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+icons[n]+'</svg>';
 document.querySelectorAll('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
-const groupIcons=['main','shield','map','game','book','draw'], titles={news:'資安新聞',intel:'IOC 威脅指標',cve:'CVE 漏洞情報'},freq={news:'每小時',intel:'每 6 小時',cve:'每日'},units={news:'篇',intel:'筆',cve:'個 CVE'};
+const titles={news:'資安新聞',intel:'IOC 威脅指標',cve:'CVE 漏洞情報'},freq={news:'每小時',intel:'每 6 小時',cve:'每日'},units={news:'篇',intel:'筆',cve:'個 CVE'};
 const labels={up:'運作正常',down:'回應異常',check:'確認中',unknown:'無法確認'};
 const fmt=v=>v==null?'—':v.toLocaleString('en-US'),pad=n=>String(n).padStart(2,'0');
 const local=(t,dateOnly=false)=>{
@@ -46,7 +46,14 @@ const link=(id,label)=>`<a href="${M.url(id)}" rel="noopener noreferrer" target=
 const domain=id=>M.url(id).split('/')[2];
 const stored=(key,initial)=>{try{return JSON.parse(localStorage.getItem('status-'+key))??initial}catch{return initial}};
 function save(key,value){try{localStorage.setItem('status-'+key,JSON.stringify(value));return true}catch{return false}}
-let data,period=30,filter='all',eventsFilter='all',onlyStar=false,view='overview',lastGood=null,unreachable=false,loading=false,followed=new Set(),expanded=new Set(),live=false,dialogType='',timer;
+const view=document.body.dataset.view||'overview';
+const tabPaths={overview:'/',feeds:'/feeds/',incidents:'/incidents/',guide:'/guide/'};
+const initialTab=location.hash.slice(1);
+if(Object.hasOwn(tabPaths,initialTab)&&initialTab!==view){
+  location.replace(tabPaths[initialTab]);
+  return;
+}
+let data,period=30,filter='all',onlyStar=false,lastGood=null,unreachable=false,loading=false,followed=new Set(),expanded=new Set(),live=false,dialogType='',timer;
 const saved=stored('follow',[]);
 if(Array.isArray(saved))followed=new Set(services.filter(x=>saved.includes(x.id)).map(x=>x.id));
 let dark=stored('theme',matchMedia('(prefers-color-scheme:dark)').matches);
@@ -71,14 +78,14 @@ function hero(){
   else if(data.feeds.some(f=>f.state!=='up')){message='部分情資更新延遲';s='check'}
   $('hero').dataset.state=s;
   $('badge').innerHTML=icon(s)+({up:'服務運作正常',down:'部分服務異常',check:'部分服務需留意',unknown:'監測資料不足'})[s];
-  $('headline').textContent=message;
+  if(view==='overview')$('headline').textContent=message;
   const notes=[];
   if(down)notes.push(sites.filter(r=>r.state==='down').slice(0,2).map(r=>r.name).join('、')+(down>2?' 等網站':'')+' 未回傳預期頁面');
   if(data.feeds.some(f=>f.missing))notes.push('部分情資管道尚待確認');
   else if(good<total)notes.push((total-good)+' 個情資管道更新延遲');
   if(checking&&down)notes.push(checking+' 站重新確認中');
   if(unknown&&unknown<sites.length&&(down||checking))notes.push(unknown+' 站待確認');
-  $('brief').textContent=unknown===sites.length?'尚未取得新的監測結果，請稍後再試。':notes.length?notes.join('，')+'。':unknown?'尚未取得新的監測結果，請稍後再試。':checking?'連續兩次檢查失敗才會記為中斷。':'所有受監測的網站均可連線，情資管道已按期更新。';
+  if(view==='overview')$('brief').textContent=unknown===sites.length?'尚未取得新的監測結果，請稍後再試。':notes.length?notes.join('，')+'。':unknown?'尚未取得新的監測結果，請稍後再試。':checking?'連續兩次檢查失敗才會記為中斷。':'所有受監測的網站均可連線，情資管道已按期更新。';
   $('siteCount').innerHTML=unknown===sites.length?'—':step(up,sites.length);
   $('feedCount').innerHTML=data.feeds.some(f=>!f.total||f.missing)?'—':step(good,total);
   $('rate').textContent=stats.value;
@@ -113,7 +120,14 @@ function row(r){
 }
 function directory(){
   const q=$('search').value.trim().toLowerCase();
-  const result=data.sites.filter(s=>(!onlyStar||followed.has(s.id))&&[s.name,s.group,domain(s.id)].join(' ').toLowerCase().includes(q));
+  const result=M.matchSites(data.sites,q).filter(s=>!onlyStar||followed.has(s.id));
+  const tray=$('compareTray');
+  const favorites=data.sites.filter(s=>followed.has(s.id));
+  const needs=favorites.filter(s=>s.state!=='up').length;
+  tray.hidden=!favorites.length;
+  tray.innerHTML=favorites.length?`<div>${icon('star')}<span>關注 ${favorites.length} 站 · ${needs?`${needs} 站需留意`:'全部正常'}</span></div>
+    <button data-act="compare">比較可用率 ${icon('chev')}</button>`:'';
+  $('stars').title=onlyStar?'顯示所有網站':'只顯示已關注的網站';
   const up=result.filter(r=>r.state==='up').length;
   const showing=result.filter(r=>filter==='all'||(filter==='up')===(r.state==='up'));
   $('numSites').textContent=fmt(showing.length);
@@ -127,13 +141,13 @@ function directory(){
     if(!all.length)return '';
     const open=force||expanded.has(i),n=all.filter(r=>r.state!=='up').length;
     return `<section class="group ${open?'open':''}"><h3><button class="gHead" data-group="${i}" aria-expanded="${open}" ${force?'disabled':''}>
-     <span class="tile g${i}">${icon(groupIcons[i])}</span><span class="gName"><b>${name}</b><small>${all.length} 個網站</small></span>
+     <svg class="scenery" aria-hidden="true"><use href="/districts.svg#district-${i}"/></svg><span class="gName"><b>${name}</b><small>${all.length} 個網站</small></span>
      <span class="strip" aria-hidden="true">${all.map(s=>`<i class="${s.state}"></i>`).join('')}</span>
      ${n?tag(all[0].state,n+' 站需留意'):tag('up','全部正常')}${force?'':icon('chev')}</button></h3>
      ${open?'<div class="children">'+all.map(row).join('')+'</div>':''}</section>`;
   }).join('')||`<div class="empty"><h3>${onlyStar&&!followed.size?'尚未關注任何網站':'沒有符合的網站'}</h3>
   <p>${onlyStar&&!followed.size?'展開分類，點選星號即可加入。':'試著換個名稱，或清除目前的條件。'}</p><button data-act="reset">查看全部網站</button></div>`;
-  $('scale').innerHTML='<p>分類色條每格代表一個網站。展開後可查看各站每天的檢查結果。</p><div class="legend">'+legend+'</div>';
+  $('scale').innerHTML='<p>展開分類看每天的檢查結果。點選星號，便能一起比較關注網站的可用率。</p><div class="legend">'+legend+'</div>';
 }
 function pipelineRow(p){
   const text=p.missing?'無法確認':p.expired?'資料過期':p.state==='up'?'更新正常':'更新延遲';
@@ -141,7 +155,7 @@ function pipelineRow(p){
   <span class="name"><b>${titles[p.id]}</b><small>${p.at?feedTime(p,p.at):'尚無紀錄'}</small></span>
   <span class="feedStat ${p.state}">${p.missing?'—':p.good+' / '+p.total}<small>${text}</small></span>${icon('chev')}</button>`;
 }
-const feedTime=(p,n)=>!n?'尚無紀錄':p.id==='cve'?dayText(M.day(n))+' UTC':local(n);
+const feedTime=(p,n)=>!n?'尚無紀錄':p.id==='cve'?new Date(n*1000).toISOString().slice(5,10).replace('-','/')+' UTC':local(n);
 function eventItem(e){
   const text=e.feed?'情資更新延遲':'回應異常';
   return `<button class="event" data-${e.feed?'feed':'site'}="${e.id}"><span class="pin ${e.end?'up':e.unknown?'unknown':e.feed?'check':'down'}"></span>
@@ -159,17 +173,24 @@ function attention(){
   return (needs.length||deferred.length)?`<section class="card attention"><div class="cardHead"><h2>需要留意</h2>${needs.length>3?'<button data-filter="issue">查看網站</button>':''}</div>${items+providers}</section>`:'';
 }
 function aside(){
-  $('aside').innerHTML=attention()+`<section class="card"><div class="cardHead"><h2>情資更新</h2><a href="#feeds">查看全部 ${icon('chev')}</a></div>
+  $('aside').innerHTML=attention()+`<section class="card"><div class="cardHead"><h2>情資更新</h2><a href="/feeds/">查看全部 ${icon('chev')}</a></div>
     ${data.feeds.map(pipelineRow).join('')}</section>
-    <section class="card"><div class="cardHead"><h2>近期事件</h2><a href="#incidents">完整紀錄 ${icon('chev')}</a></div>
+    <section class="card"><div class="cardHead"><h2>近期事件</h2><a href="/incidents/">完整紀錄 ${icon('chev')}</a></div>
     ${data.events.slice(0,3).map(eventItem).join('')||'<p class="quiet">目前沒有已確認的事件。</p>'}</section>`;
 }
-function historyContent(){
-  const entries=data.events.filter(e=>eventsFilter==='all'||(eventsFilter==='active'?!e.end:!!e.end));
-  return `<div class="titleRow"><h2>事件紀錄 <span>${entries.length}</span></h2><div class="switch">
-  ${[['all','全部'],['active','未結束'],['past','已恢復']].map(([k,l])=>`<button data-events="${k}" aria-pressed="${k===eventsFilter}">${l}</button>`).join('')}</div></div>
-  <p class="intro">依首次觀測時間顯示近 90 天事件，未結束的事件置頂。監測開始之前的日期不列入計算。</p>
-  <section class="card eventList">${entries.map(eventItem).join('')||'<p class="empty">這段期間沒有符合的事件。</p>'}</section>`;
+function comparison(){
+  const rows=data.sites.filter(s=>followed.has(s.id)).map(site=>({site,stats:M.stats([site],period,now())}));
+  rows.sort((a,b)=>{
+    const score=s=>s.count?(s.count-s.failed)/s.count:2;
+    return score(a.stats)-score(b.stats)||rank(a.site)-rank(b.site);
+  });
+  show('關注網站比較',periodButtons()+`<p class="explain">依有效檢查的成功比例從低到高排列，灰色代表沒有有效樣本。點選站名看明細。</p>
+    <div class="legend">${legend}</div>
+    <div class="compareRows">${rows.map(({site:s,stats:t})=>`<button data-site="${s.id}" class="compareRow">
+      <span><b>${escape(s.name)}</b><strong>${t.value}</strong></span>
+      ${bars([s],period)}
+      <span><small>有紀錄 ${t.observed} 天 · ${fmt(t.count)} 次有效檢查</small><small>${fmt(t.failed)} 次失敗</small></span>
+    </button>`).join('')||'<p>展開分類並按星號，即可把網站加入比較。</p>'}</div>`);
 }
 function feedTable(p){
   return `<div class="pipelineList">${[...p.sources].sort((a,b)=>b.state-a.state).map(s=>{
@@ -186,12 +207,52 @@ function feedHeader(p){
     ${p.missing?'<p class="alert">目前無法取得最新資料，以下為上一次保存的摘要。</p>':''}`;
 }
 function feedPage(){
-  return `<div class="titleRow"><h2>情資更新</h2><button data-act="about">判讀方式</button></div>
-    <p class="intro">檢查各站最近一次發布的來源摘要，連線正常的網站也可能有部分管道延遲。日誌分析在本機進行，不依賴情資排程。</p>
+  const delayed=data.feeds.flatMap(p=>p.sources).filter(s=>s.state).length;
+  return `<div class="titleRow"><h2>來源明細 <span>${data.total} 個來源</span></h2><button data-act="about">判讀方式</button></div>
+    <div class="feedTools"><label class="search">${icon('search')}<input id="sourceQuery" type="search" placeholder="搜尋情資來源" aria-label="搜尋情資來源" maxlength="90" autocomplete="off"></label>
+      <button id="sourceIssues" class="star" data-act="sourceIssues" aria-pressed="false">需留意 ${delayed}</button></div>
     <div class="feedLayout"><div class="card feedIndex">${data.feeds.map(pipelineRow).join('')}</div>
-    <div>${data.feeds.slice().sort((a,b)=>rank(a)-rank(b)).map(p=>`<details class="card sourceBlock" data-source="${p.id}" ${p.state!=='up'?'open':''}>
+    <div id="providerGroups">${data.feeds.slice().sort((a,b)=>rank(a)-rank(b)).map(p=>`<details class="card sourceBlock" data-source="${p.id}" ${p.state!=='up'?'open':''}>
     <summary>${icon(p.id)}${titles[p.id]} ${tag(p.state,p.missing?'待確認':p.good+' / '+p.total)}${icon('chev')}</summary>
-    ${feedHeader(p)}${feedTable(p)}<div class="out">${link(p.id,'前往'+titles[p.id])}</div></details>`).join('')}</div></div>`;
+    ${feedHeader(p)}${feedTable(p)}<div class="out"><button data-feed="${p.id}">歷次同步狀態</button> ${link(p.id,'前往'+titles[p.id])}</div></details>`).join('')}
+    <div id="noProviders" class="empty" hidden><p>目前沒有符合條件的來源。</p><button data-act="clearSources">查看所有來源</button></div></div></div>`;
+}
+let priorOpen=null;
+function filterSources(){
+  const query=$('sourceQuery').value.trim().normalize('NFKC').toLowerCase();
+  const flagged=$('sourceIssues').getAttribute('aria-pressed')==='true';
+  const groups=[...$('other').querySelectorAll('[data-source]')];
+  const active=!!query||flagged;
+  if(active&&!priorOpen)priorOpen=new Set(groups.filter(el=>el.open).map(el=>el.dataset.source));
+  for(const group of groups){
+    const id=group.dataset.source;
+    let count=0;
+    const rows=group.querySelectorAll('.provider');
+    for(const row of rows){
+      const label=(titles[id]+' '+row.querySelector('b').textContent).normalize('NFKC').toLowerCase();
+      row.hidden=!label.includes(query)||(flagged&&!!row.querySelector('.tag.up'));
+      if(!row.hidden)count++;
+    }
+    group.hidden=active&&!count;
+    if(active)group.open=!!count;
+    else if(priorOpen)group.open=priorOpen.has(id);
+  }
+  if(!active)priorOpen=null;
+  $('noProviders').hidden=groups.some(el=>!el.hidden);
+}
+function renderFeeds(){
+  const q=$('sourceQuery'), issues=$('sourceIssues');
+  const value=q?.value||'', flagged=issues?.getAttribute('aria-pressed')==='true';
+  const open=[...$('other').querySelectorAll('details[open]')].map(el=>el.dataset.source);
+  // Do not interrupt keyboard composition, selection or typing during a refresh.
+  if(q&&document.activeElement===q){
+    q.onblur=()=>{q.onblur=null;setTimeout(renderFeeds,180)};return;
+  }
+  $('other').innerHTML=feedPage();
+  $('sourceQuery').value=value;
+  $('sourceIssues').setAttribute('aria-pressed',String(flagged));
+  if(q)for(const el of $('other').querySelectorAll('[data-source]'))el.open=open.includes(el.dataset.source);
+  filterSources();
 }
 function syncHistory(p){
   if(!p.log)return '';
@@ -213,7 +274,7 @@ function popup(key){
   if(!data&&key!=='about')return;
   dialogType=key;
   const [kind,id]=key.split('/');
-  if(kind==='site'&&site(id)){
+  if(kind==='compare'){comparison()}else if(kind==='site'&&site(id)){
     const r=site(id),stat=M.stats([r],period,now());
     const slots=M.recentSlots(r.log,now());
     const description=r.state==='down'?'已連續兩次無法取得預期回應。':r.state==='check'?'上一次檢查異常，等待下一輪確認。':r.state==='unknown'?'尚未取得有效結果，或最近的檢查已逾時。':'最近一次取得預期回應。';
@@ -240,7 +301,7 @@ function popup(key){
     <h3>怎麼判斷異常？</h3><p>網站首次連線失敗會標示確認中。連續兩輪未取得預期回應才記為異常，下一次成功就標示恢復。若被存取限制攔截，或超過 16 分鐘沒有新結果，會顯示無法確認。監測的是入口回應，無法代表所有地區或每一項互動功能。</p>
     <h3>可用率與歷史紀錄</h3><p>可用率是成功次數占有效檢查次數的百分比。首次失敗也會計入。每天按台灣時間彙總，保留近 90 天及每項服務最近 50 件事件。沒有樣本的日期不計入可用率。中斷與恢復均為首次觀測時間。</p>
     <h3>情資與網站分開判讀</h3><p>摘要來自新聞、IOC 和 CVE 的公開資料。排程有時會延後。上游擷取失敗或超過各站時限，會單獨註記。上游未發布新內容和更新失敗是兩種情形。</p>
-    <h3>隱私</h3><p>關注清單與深色模式只存於這個瀏覽器。狀態頁不收集你在其他工具輸入的日誌、網址或檔案，也不會依訪客輸入發出檢查請求。</p>`);
+    <p><a href="/guide/">查看監測指南與完整網站清單</a></p><h3>隱私</h3><p>關注清單、外觀與插畫偏好只存於這個瀏覽器。狀態頁不收集你在其他工具輸入的日誌、網址或檔案，也不會依訪客輸入發出檢查請求。</p>`);
   }
 }
 function periodButtons(){return `<div class="switch">${[7,30,90].map(n=>`<button data-period="${n}" aria-pressed="${n===period}">${n} 天</button>`).join('')}</div>`}
@@ -249,7 +310,7 @@ function openKey(k){
   history.replaceState(null,'','#'+k);popup(k);
 }
 function closePanel(){
-  dialogType='';$('panel').close();history.replaceState(null,'','#'+view);
+  dialogType='';$('panel').close();history.replaceState(null,'',location.pathname+location.search);
 }
 function render(){
   if(!data)return;
@@ -257,24 +318,23 @@ function render(){
   $('dashboard').hidden=view!=='overview';
   $('other').hidden=view==='overview';
   if(view==='overview'){directory();aside()}
-  else{
-    const saved=new Set([...$('other').querySelectorAll('details[open]')].map(x=>x.dataset.source));
-    const had=$('other').querySelector('details');
-    $('other').innerHTML=view==='feeds'?feedPage():historyContent();
-    if(view==='feeds'&&had)for(const e of $('other').querySelectorAll('details'))e.open=saved.has(e.dataset.source);
-  }
-  document.querySelectorAll('nav a').forEach(e=>e.getAttribute('href')==='#'+view?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
+  else if(view==='feeds')renderFeeds();
+  else if(view==='incidents')IncidentView.mount($('other'),data,now());
 }
 function route(){
   const hash=location.hash.slice(1);
-  if(!data){if(hash==='about')popup(hash);return}
-  if(/^(site|feed)\/[a-z0-9-]+$/.test(hash)||['about','uptime'].includes(hash)){render();popup(hash);return}
+  if(Object.hasOwn(tabPaths,hash)&&hash!==view){location.replace(tabPaths[hash]);return}
+  if(!data){
+    if(hash==='about')popup(hash);
+    else if($('panel').open){dialogType='';$('panel').close()}
+    return;
+  }
+  if(/^(site|feed)\/[a-z0-9-]+$/.test(hash)||['about','uptime','compare'].includes(hash)){render();popup(hash);return}
   if($('panel').open){dialogType='';$('panel').close()}
-  view=['feeds','incidents'].includes(hash)?hash:'overview';
   render();
-  if(hash!=='main')window.scrollTo(0,0);
+  if(!hash||hash===view)window.scrollTo(0,0);
 }
-function cards(){if(view!=='overview'){view='overview';history.replaceState(null,'','#overview')}render();$('dashboard').scrollIntoView({block:'start'})}
+function cards(){render();$('dashboard').scrollIntoView({block:'start'})}
 function restoreFocus(attr,value){
   const root=$('panel').open?$('panel'):document;
   [...root.querySelectorAll('button')].find(x=>x.dataset[attr]===value)?.focus({preventScroll:true});
@@ -289,12 +349,16 @@ document.addEventListener('click',e=>{
   if(!btn)return;
   const d=btn.dataset;
   if(d.act==='theme'){dark=!dark;applyTheme();save('theme',dark);return}
-  if(d.act==='refresh'){refresh(true);return}
+  if(d.act==='refresh'&&view!=='guide'){refresh(true);return}
   if(d.act==='close'){closePanel();return}
   if(d.act==='about'){openKey('about');return}
   if(!data)return;
   if(d.site){openKey('site/'+d.site);return}
-  if(d.feed){openKey('feed/'+d.feed);return}
+  if(d.feed){
+    openKey('feed/'+d.feed);
+    if(btn.closest('.out')){const detail=$('body').querySelector('.syncHistory');if(detail)detail.open=true}
+    return;
+  }
   if(d.fav){
     if(followed.has(d.fav))followed.delete(d.fav);else followed.add(d.fav);
     if(!save('follow',[...followed]))notify('僅在目前分頁儲存');
@@ -312,16 +376,21 @@ document.addEventListener('click',e=>{
     if(focusIssues)document.querySelector('.directory').scrollIntoView({block:'start'});
     return;
   }
-  if(d.events){eventsFilter=d.events;render();restoreFocus('events',d.events);return}
   if(d.group!=null){
     const i=Number(d.group);
     if(expanded.has(i))expanded.delete(i);else expanded.add(i);
     directory();restoreFocus('group',d.group);return;
   }
   switch(d.act){
+    case 'sourceIssues':{
+      const pressed=btn.getAttribute('aria-pressed')==='true';
+      btn.setAttribute('aria-pressed',String(!pressed));filterSources();break;
+    }
+    case 'clearSources':$('sourceQuery').value='';$('sourceIssues').setAttribute('aria-pressed','false');filterSources();$('sourceQuery').focus();break;
+    case 'compare':
     case 'uptime':openKey(d.act);break;
     case 'healthy':filter='up';onlyStar=false;$('search').value='';cards();break;
-    case 'feeds':if(view==='feeds')$('other').scrollIntoView();else location.hash='feeds';break;
+    case 'feeds':location.assign('/feeds/');break;
     case 'reset':onlyStar=false;filter='all';$('search').value='';directory();break;
     case 'expand':expanded=expanded.size===categories.length?new Set():new Set(categories.map((_,i)=>i));directory();break;
     case 'copy':{
@@ -340,7 +409,13 @@ $('panel').addEventListener('click',e=>{
   const b=$('panel').getBoundingClientRect();
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closePanel();
 });
-$('search').oninput=directory;
+$('other').addEventListener('input',e=>{if(e.target.id==='sourceQuery')filterSources()});
+$('search').oninput=()=>{if(data)directory()};
+$('search').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  const matches=$('groups').querySelectorAll('button[data-site]');
+  if(matches.length===1){e.preventDefault();matches[0].click()}
+});
 window.addEventListener('hashchange',route);
 window.addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!document.querySelector('dialog[open]')&&view==='overview'&&e.target!==$('search')){
@@ -371,7 +446,7 @@ async function refresh(manual=false){
       if(next)try{M.normalize(next,services,now())}catch{next=null}
       if(!lastGood&&(!next||M.stale(M.normalize(next,services,now()).latest,now()))){
         try{
-          const initial=await load('./observation.json');
+          const initial=await load('/observation.json');
           if(!next||M.normalize(initial,services,now()).latest>M.normalize(next,services,now()).latest)next=initial;
         }catch{if(!next)throw Error('No local snapshot')}
       }
@@ -392,11 +467,15 @@ async function refresh(manual=false){
     }
     if(manual)notify(unreachable?'目前顯示上次紀錄':'已取得最近一次檢查結果');
   }catch(e){
-    $('stamp').textContent='暫時無法讀取摘要';$('headline').textContent='無法取得監測資料';
-    $('brief').textContent='請稍後重新整理，或直接前往各服務確認。';
+    $('stamp').textContent='暫時無法讀取摘要';
+    $('hero').dataset.state='unknown';
+    $('warn').hidden=false;$('warn').textContent='無法讀取監測資料，請稍後重新整理。';
+    if(view==='overview')$('headline').textContent='無法取得監測資料';
+    if(view==='overview')$('brief').textContent='請稍後重新整理，或直接前往各服務確認。';
     $('dashboard').hidden=true;$('other').hidden=true;
   }finally{loading=false;$('refresh').disabled=false}
 }
+if(view==='guide'){route();return}
 refresh();
 setInterval(()=>{if(!document.hidden)refresh()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

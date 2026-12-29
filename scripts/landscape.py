@@ -84,6 +84,20 @@ def panorama():
       <path fill="var(--cloud-lit)" opacity=".84" d="M243 137l149-8 37 4-115 6zM348 151l103-4 42 4-65 1zM434 116l40-5q20-19 35-7q7-8 21-4 10-14 22-5l56 3-79 10zM615 155l88-9 116 1-92 4zM314 63l71-6-12 3z"/>
       <path fill="var(--cloud-edge)" opacity=".6" d="M92 154l282-11-46 5zM395 160l162-9-16 5zM568 127l155-7-55 6z"/>
     </g>''')
+    # A striped envelope and suspended wicker basket pass the east ridgeline.
+    add('''<g transform="translate(690 54)"><g class="aerostat">
+      <path d="M-6 16l3 11h6l3-11m-6 0v12" fill="none" stroke="#714857" stroke-width=".85"/>
+      <path fill="#b54139" d="M0-21C-13-21-20-12-17 0Q-15 9-6 18H6Q15 9 17 0C20-12 13-21 0-21"/>
+      <path fill="#ff9561" d="M0-21C-11-19-15-9-13 0Q-12 10-5 18H3Q10 1 6-11Q4-19 0-21"/>
+      <path fill="#fff0bc" d="M-1-21Q-17-17-13-1Q-11 10-5 18H-3Q-9 0-7-10Q-6-17-1-21M2-21C11-18 17-11 15-1Q14 7 6 18H4Q12-5 2-21"/>
+      <path fill="#ec4d36" d="M0-21Q-5-15-5-6Q-4 9-1 18H2Q6 2 5-9Q4-17 0-21"/>
+      <path d="M-16 0Q0 6 16 0" stroke="#fff6c8" fill="none" stroke-width="1.5"/>
+      <path fill="#743446" d="M-6 17h12v2h-12zM-4 26h8l-1 5h-6z"/><path fill="#ffca72" d="M-4 26h5v4h-4z"/>
+    </g></g>
+    <g class="stars" fill="#ffdd89">
+      <g class="fireflies"><circle cx="701" cy="82" r="1"/><circle cx="697" cy="74" r="1.6"/><circle cx="687" cy="84" r="1.2"/>
+      <path d="M701 64l2 6 6 1-6 1-2 6-1-6-6-1 6-1Z"/></g>
+    </g>''')
     # Narrow asymmetrical wings and a separate return stroke for each swift.
     add('<g class="flock" fill="var(--wing)">')
     for i,(x,y,z) in enumerate([(322,84,1.05),(346,72,.8),(354,95,.62),(300,101,.52),(310,78,.45)]):

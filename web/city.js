@@ -6,12 +6,11 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const controls = document.querySelectorAll('.motion');
   const choices = city.querySelectorAll('[data-sky]');
-  let inView = true, followTheme = true, paused = motion.matches;
+  let inView = true, light = 'auto', paused = motion.matches;
   try {
     const preference = localStorage.getItem('status-sky');
     if ([...choices].some(button => button.dataset.sky === preference)) {
-      scene.dataset.light = preference;
-      followTheme = false;
+      light = preference;
     }
     paused ||= localStorage.getItem('status-still') === 'yes';
   } catch { /* The controls also work without storage. */ }
@@ -28,24 +27,30 @@
   }
 
   function setSky() {
-    if (followTheme) {
-      scene.dataset.light = document.documentElement.dataset.mode === 'dark' ? 'night' : 'sunset';
+    const taipei = new Date(Date.now() + 8 * 3600000);
+    const hour = taipei.getUTCHours();
+    const auto = hour < 6 || hour >= 19 ? 'night' : hour < 16 ? 'dawn' : 'sunset';
+    const sky = light === 'auto' ? auto : light;
+    $('clock').textContent = '台北 ' + taipei.toISOString().slice(11,16);
+    $('skyName').textContent = (light === 'auto' ? '自動 · ' : '') +
+      ({dawn:'晨光',sunset:'夕照',night:'星夜'})[sky];
+    if (scene.dataset.light !== sky) {
+      scene.dataset.light = sky;
+      clearSky();
     }
-    choices.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sky === scene.dataset.light)));
-    clearSky();
+    choices.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sky === light)));
   }
   choices.forEach(button => button.addEventListener('click', () => {
-    followTheme = false;
-    scene.dataset.light = button.dataset.sky;
-    try { localStorage.setItem('status-sky', scene.dataset.light); } catch {}
+    light = button.dataset.sky;
+    try { localStorage.setItem('status-sky', light); } catch {}
     setSky();
   }));
-  // An explicit appearance change takes precedence over a previously selected postcard.
-  new MutationObserver(() => {
-    followTheme = true;
-    try { localStorage.removeItem('status-sky'); } catch {}
-    setSky();
-  }).observe(document.documentElement, {attributes:true, attributeFilter:['data-mode']});
+  // Read the local clock, with no location or weather requests.
+  function tick() {
+    if (!document.hidden) setSky();
+    setTimeout(tick, 60050 - Date.now() % 60000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setSky(); });
 
   function playback() {
     const stop = paused || document.hidden || (!city.open && (!inView || $('panel').open));
@@ -234,8 +239,73 @@
     launch(middle+spread,bounds.height*.32,330);
     launch(middle,bounds.height*.18,810);
   });
+  // Freeze the live vector layers, not the page around them. The detached SVG
+  // has no stylesheet or network dependencies. Draw it directly at poster size.
+  function stillFrame() {
+    const source = scene.querySelector('.skyline');
+    const copy = source.cloneNode(true);
+    copy.setAttribute('width','2300');
+    copy.setAttribute('height','1000');
+    const nodes = source.querySelectorAll('*');
+    const ink = ['color','fill','stroke','stop-color'];
+    copy.querySelectorAll('*').forEach((node,i) => {
+      const original = nodes[i];
+      const css = getComputedStyle(original);
+      if (node.classList.contains('echo')) {
+        node.setAttribute('fill','none');
+        node.setAttribute('stroke',css.stroke);
+        node.setAttribute('stroke-width','.7');
+        node.setAttribute('vector-effect','non-scaling-stroke');
+      }
+      if (css.display === 'none') node.setAttribute('display','none');
+      if (css.opacity !== '1') node.setAttribute('opacity',css.opacity);
+      if (css.animationName !== 'none' && css.transform !== 'none') node.setAttribute('transform',css.transform);
+      for (const prop of ink) {
+        const value = node.getAttribute(prop);
+        if (value?.includes('var(') || value === 'currentColor' ||
+            (prop==='fill' && node.classList.contains('beacon')) ||
+            (prop==='stroke' && node.classList.contains('deck'))) {
+          node.setAttribute(prop,css.getPropertyValue(prop));
+        }
+      }
+    });
+    return new XMLSerializer().serializeToString(copy);
+  }
+  let noteTimer;
+  $('postcardSave').addEventListener('click',async e=>{
+    const button=e.currentTarget;
+    button.disabled=true;
+    const note=$('saveNote');
+    clearTimeout(noteTimer);
+    note.hidden=true;
+    try {
+      const sky=scene.dataset.light;
+      const art=new Image();
+      const poster=document.createElement('canvas');
+      poster.width=2300;
+      poster.height=1000;
+      const paint=poster.getContext('2d');
+      if (!canvas.hidden) paint.drawImage(canvas,0,0,poster.width,poster.height);
+      art.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(stillFrame());
+      await art.decode();
+      paint.globalCompositeOperation='destination-over';
+      paint.drawImage(art,0,0,poster.width,poster.height);
+      const blob=await new Promise(resolve=>poster.toBlob(resolve,'image/png'));
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(blob);
+      link.download='SecTools-Taipei-'+sky+'.png';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    } catch {
+      note.textContent='未能產生圖片，請稍後再試。';
+      note.hidden=false;
+      noteTimer=setTimeout(()=>note.hidden=true,5000);
+    } finally {
+      button.disabled=false;
+    }
+  });
   window.addEventListener('resize', () => { clearSky(); if (city.open) fitFrame(); });
-  setSky();
+  tick();
   setControls();
   document.querySelector('.cityTools').hidden = false;
 })();

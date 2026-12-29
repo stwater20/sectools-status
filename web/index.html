@@ -7,32 +7,23 @@
 <meta name="theme-color" content="#f5f8fa">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://sectools-status-monitor.54sakuramiku.workers.dev; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; object-src 'none'">
-<title>SecTools 服務狀態｜網站監測與情資更新</title>
-<meta name="description" content="查詢 SecTools 各站的可用率、近期異常和恢復紀錄，以及資安新聞、漏洞與威脅指標的來源更新狀態。">
-<link rel="canonical" href="https://status.sectools.tw/">
-<meta property="og:title" content="SecTools 服務狀態">
-<meta property="og:description" content="各站運作情形、情資來源更新進度與近 90 天的異常紀錄。">
-<meta property="og:url" content="https://status.sectools.tw/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="zh_TW">
-<meta property="og:image" content="https://status.sectools.tw/share.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SecTools 服務狀態與台北天際線">
-<meta name="twitter:card" content="summary_large_image">
+<!-- metadata -->
 <link rel="icon" href="./brand.svg">
 <link rel="stylesheet" href="./status.css">
 <link rel="stylesheet" href="./city.css">
+<link rel="stylesheet" href="./desk.css">
+<link rel="stylesheet" href="./incident.css">
 <script defer src="./catalog.js"></script>
 <script defer src="./logic.js"></script>
+<script defer src="./incident.js"></script>
 <script defer src="./app.js"></script>
 <script defer src="./city.js"></script>
 </head>
-<body>
+<body data-view="<!-- view -->">
 <a class="skip" href="#main">跳到狀態總覽</a>
 <header class="top"><div class="wrap topIn">
-<a class="logo" href="./" aria-label="SecTools Status 首頁"><img src="./brand.svg" width="40" height="40" alt="">SecTools<span>Status</span></a>
-<nav aria-label="狀態頁選單"><a href="#overview" aria-current="page">服務總覽</a><a href="#feeds">情資更新</a><a href="#incidents">事件紀錄</a></nav>
+<a class="logo" href="/" aria-label="SecTools Status 首頁"><img src="./brand.svg" width="40" height="40" alt="">SecTools<span>Status</span></a>
+<nav aria-label="狀態頁選單"><a href="/" data-nav>服務總覽</a><a href="/feeds/" data-nav>情資更新</a><a href="/incidents/" data-nav>事件紀錄</a><a href="/guide/" data-nav>監測指南</a></nav>
 <div class="actions"><button id="how" data-act="about" title="監測說明" aria-label="監測說明"><span data-i="info"></span><span>監測說明</span></button><button id="theme" data-act="theme" aria-label="切換深色模式" title="切換深色模式"></button></div>
 </div></header>
 <main id="main" class="wrap" tabindex="-1">
@@ -43,8 +34,8 @@
   <div class="postcard still" id="taipei"><!-- panorama --><canvas hidden></canvas></div>
 </div>
 <div class="overline" id="badge">SECTOOLS STATUS</div>
-<h1 id="headline">讀取服務狀態中</h1>
-<p id="brief">監測每個網站及情資來源的更新情形。</p>
+<h1 id="headline"><!-- heading --></h1>
+<p id="brief"><!-- description --></p>
 <div class="stats">
 <button data-act="healthy"><small>正常運作網站</small><strong id="siteCount">—</strong></button>
 <button data-act="feeds"><small>正常更新管道</small><strong id="feedCount">—</strong></button>
@@ -57,24 +48,26 @@
   </button>
 </div>
 </section>
-<noscript>請啟用 JavaScript 以查看動態服務狀態。<a href="./observation.json">下載初始監測摘要</a></noscript>
+<noscript><p class="intro">即時監測需要 JavaScript。你仍可閱讀<a href="/guide/">監測指南和服務清單</a>。</p></noscript>
 <div id="dashboard" hidden>
 <div class="layout">
 <section class="directory">
 <div class="titleRow"><h2>網站監測 <span id="numSites"></span></h2><div class="switch" aria-label="可用率統計區間"><button data-period="7">7 天</button><button data-period="30" aria-pressed="true">30 天</button><button data-period="90">90 天</button></div></div>
 <div class="toolbar">
-<label class="search"><span data-i="search"></span><input id="search" type="search" placeholder="搜尋網站名稱或網域" autocomplete="off" spellcheck="false" maxlength="90" aria-label="搜尋網站名稱或網域"><kbd>/</kbd></label>
+<label class="search"><span data-i="search"></span><input id="search" type="search" placeholder="搜尋名稱或貼上網址" autocomplete="off" spellcheck="false" maxlength="90" aria-label="搜尋名稱或貼上網址"><kbd>/</kbd></label>
 <button class="star" data-filter="star" id="stars" aria-pressed="false" aria-label="只看已關注網站"><span data-i="star"></span><span>已關注</span></button>
 </div>
 <div class="modeRow"><div id="filters"></div><button id="expand" data-act="expand">全部展開</button></div>
+<div id="compareTray" hidden></div>
 <div id="groups"></div>
 <div id="scale"></div>
 </section>
 <aside id="aside"></aside>
 </div></div>
 <section id="other" hidden></section>
+<!-- content -->
 </main>
-<footer class="wrap"><span>© SecTools.tw　·　時間以台灣時間顯示</span><div><a href="https://sectools.tw/">SecTools 主站</a><a href="https://github.com/stwater20/sectools-status">GitHub</a><button data-act="about">監測方式</button></div></footer>
+<footer class="wrap"><span>© SecTools.tw　·　時間以台灣時間顯示</span><div><a href="https://sectools.tw/">SecTools 主站</a><a href="https://github.com/stwater20/sectools-status">GitHub</a><a href="/guide/#privacy">隱私與監測範圍</a></div></footer>
 <dialog aria-labelledby="dialogTitle" id="panel"><div class="panelTop"><h2 id="dialogTitle"></h2><button aria-label="關閉視窗" data-act="close"><span data-i="x"></span></button></div><div id="body"></div></dialog>
 <dialog id="city" aria-labelledby="cityName">
   <div class="cityTop">
@@ -86,14 +79,20 @@
   </div>
   <div id="panorama" role="img" aria-label="台北河畔全景插畫，捷運駛過大橋，渡輪經過台北 101 和摩天輪。"></div>
   <div class="cityBar">
+    <div class="riverTime"><time id="clock"></time><small id="skyName"></small></div>
     <div class="scenes" role="group" aria-label="插畫時段">
+      <button type="button" data-sky="auto" title="跟隨台北時間">自動</button>
       <button type="button" data-sky="dawn">晨光</button>
       <button type="button" data-sky="sunset">夕照</button>
       <button type="button" data-sky="night">星夜</button>
     </div>
     <button type="button" class="motion" aria-label="暫停動畫"></button>
+    <button type="button" id="postcardSave" aria-label="下載台北風景圖" title="下載 2300 × 1000 PNG">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下載風景</span>
+    </button>
     <button type="button" id="celebrate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 1q0 9-8 9 8 0 8 9 0-9 8-9-8 0-8-9ZM19 14v8m-4-4h8M18 2v4m-2-2h4"/></svg>放煙火</button>
   </div>
+<p id="saveNote" role="status" hidden></p>
 </dialog>
 <div id="toast" role="status" hidden></div>
 </body>
