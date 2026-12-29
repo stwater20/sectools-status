@@ -1,0 +1,144 @@
+/* Keep the art independent from the service figures and status beacon. */
+#weatherChip,#discovery{
+  position:absolute;z-index:1;top:15px;right:16px;min-height:34px;
+  padding:6px 13px;border-radius:24px;font-size:13px;font-weight:600;
+  background:#0c253cda;color:#fff;border:1px solid #ffffff50;box-shadow:0 2px 10px #0d29441c;
+}
+#weatherChip svg{width:17px;height:17px;fill:none;stroke:#b2f7f5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#weatherChip:hover,#discovery:hover{background:#0c253c}
+#weatherChip:focus-visible,#discovery:focus-visible{outline-color:white;box-shadow:0 0 0 6px #0c253c}
+#discovery{background:#16455c;color:#fff9cc}
+.hero:has(#discovery:not([hidden])) #weatherChip{visibility:hidden}
+#taipei .skyline [data-spot]{pointer-events:all;cursor:pointer}
+.clues{display:none}
+#panorama .clues{display:inline}
+.clues .seen{display:none}
+.clues use{animation:landmark 4s ease-in-out infinite alternate}
+.clues .hint-wheel{animation-delay:-1.7s}
+.clues .hint-ferry{animation-delay:-2.9s}
+.clues .hint-bridge{animation-delay:-.8s}
+@keyframes landmark{0%,55%{transform:scale(.76);opacity:.75}80%{transform:scale(1.18);opacity:1}100%{transform:scale(.88)}}
+#taipei .explore:has([data-spot=tower]:hover) .hint-tower,
+#taipei .explore:has([data-spot=wheel]:hover) .hint-wheel,
+#taipei .explore:has([data-spot=bridge]:hover) .hint-bridge,
+#taipei .explore:has([data-spot=ferry]:hover) .hint-ferry{display:inline;fill:#fff;stroke:#006887}
+#city{width:min(1240px,94vw,calc(214dvh - 445px));min-width:min(96vw,525px)}
+.cityTop{min-height:62px;gap:14px}
+#city .cityTop h2{display:block;white-space:nowrap}
+#city .cityTop span{letter-spacing:.01em;font-weight:500}
+#city .observed{display:grid;text-align:right;margin-left:auto;line-height:1.45}
+#city #reading{color:var(--ink);font-size:13px;font-weight:600}
+#weatherSource{color:var(--sub);font-size:11px}
+#weatherSource:hover{text-decoration:underline}
+#cityClose{margin-left:0}
+.weatherPick{display:flex;align-items:center;position:relative}
+.weatherPick select{
+  appearance:none;cursor:pointer;min-height:36px;background:var(--soft);font:inherit;
+  color:var(--blue);font-size:13px;font-weight:600;border:0;border-radius:20px;padding:0 31px 0 14px;
+}
+.weatherPick svg{position:absolute;pointer-events:none;right:10px;width:15px;height:15px;fill:none;stroke:var(--blue);stroke-width:1.75;stroke-linecap:round}
+.weatherPick:hover select,.places button:hover{box-shadow:0 0 0 2px var(--focus) inset}
+.collect,.collectInfo,.places{display:flex;align-items:center;gap:10px}
+.collect{justify-content:space-between;margin:0 20px;padding:12px 0 14px;border-top:1px solid var(--line);font-size:13px}
+#stampCount{color:var(--blue);font-weight:650;white-space:nowrap}
+#foundText{color:var(--sub)}
+.places{gap:7px}
+.collect button{min-height:36px;font-size:13px;border-radius:10px;white-space:nowrap;padding:0 13px}
+.places button{border:1px dashed var(--gap);color:var(--text);background:var(--card)}
+.places button.found{border:1px solid var(--ok-bg);background:var(--ok-bg);color:var(--ok)}
+.places button.active{border-color:var(--ok)}
+#city .places button svg{width:19px;height:19px;stroke-width:1.6}
+.places .found:after{content:"";width:4px;height:8px;transform:rotate(45deg) translateY(-1px);border:solid currentColor;border-width:0 1.7px 1.7px 0;margin:0 2px}
+#polarNight{color:#dcfff9;background:linear-gradient(105deg,#124457,#253961 67%,#533881);border-radius:22px;min-height:32px;gap:6px}
+#polarNight:before{content:"✦";color:#80ffe7}
+#polarNight:hover{box-shadow:0 0 0 2px var(--focus) inset}
+.polar{display:none}
+.postcard[data-weather=aurora]{--zenith:#071a33;--sky:#123f64;--haze:#37699c;--horizon:#ce99c0;--river-top:#68b3c5;--river:#20617b;--deep:#121941;--glint:#54ffdd;--ripple:#7cfad6}
+[data-weather=aurora] .polar{display:inline}
+[data-weather=aurora] .vapor{opacity:.29}
+[data-weather=aurora] .curtain{animation:northern 14s ease-in-out infinite alternate}
+[data-weather=aurora] .curtain-1{animation-duration:10s;animation-direction:alternate-reverse}
+@keyframes northern{from{opacity:.56;transform:translate(-53px,-12px)}to{opacity:1;transform:translate(65px,10px)}}
+@media(max-width:1000px){
+ .cityTop{gap:9px}
+ .places button{padding:0 9px}
+ .collect,.collectInfo,.places{gap:6px}
+ #cityHint{display:none}
+}
+@media(max-width:870px){
+ .collect{flex-wrap:wrap}
+ .collectInfo{flex:1}
+ .collectInfo{flex-basis:100%}
+ #polarNight{margin-left:auto}
+ .places{width:100%}
+ .places button{flex:1}
+}
+@media(min-width:701px) and (max-width:890px){
+ body:not([data-view=overview]) :is(#weatherChip,#discovery){top:auto;bottom:14px;right:172px}
+}
+@media(max-width:700px){
+ #weatherChip,#discovery{right:14px;top:17px;bottom:auto;min-height:30px;font-size:12px;padding:4px 10px}
+ #weatherChip svg{width:15px;height:15px}
+ #city{width:96vw}
+ #city .cityTop{gap:8px;min-height:0}
+ .cityTop h2{font-size:15px}
+ .collect{margin:0 12px;padding:9px 0 12px}
+ .collectInfo,.places{width:100%;flex:auto}
+ .collectInfo{gap:12px;min-height:32px}
+ .places button{font-size:12px;gap:5px;padding:0 5px;min-height:38px}
+ #city .places button svg{width:16px;height:16px}
+ .places .found:after{display:none}
+ .places button.found{box-shadow:0 -2px var(--ok-dot) inset}
+ #city .cityBar{padding-block:11px}
+ .weatherPick select{font-size:12px;padding-left:12px;padding-right:27px}
+}
+@media(max-width:540px){
+ #city .cityTop{display:grid;grid-template-columns:auto 1fr auto auto;row-gap:5px;padding-block:7px 9px}
+ #city .cityTop #cityHint{display:block;font-size:11px}
+ .cityTop .observed{grid-column:1/-1;grid-row:2}
+ #city .observed{display:flex;justify-content:space-between;align-items:center;margin:0}
+ #city #reading{font-size:12px}
+ .cityTop .weatherPick{grid-column:3}
+ .collect,.collect button{font-size:12px}
+ #polarNight{padding:0 10px}
+ .collectInfo{gap:8px}
+ .places{gap:4px}
+}
+@media(max-width:374px){
+ #city .cityTop #cityHint,#city .places button:first-child svg{display:none}
+ .places button{padding-inline:2px}
+ #city .cityTop{gap:5px}
+ #city #reading,#weatherSource{font-size:11px}
+ #foundText{font-size:11px}
+ #polarNight{padding-inline:8px}
+ .collectInfo{gap:5px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #city{width:min(96vw,calc(216dvh - 331px));min-width:min(96vw,380px)}
+ #city .cityTop{position:static;display:flex;padding:5px 9px;min-height:0}
+ #city .cityTop #cityHint,#city .collectInfo #foundText,#city .places button:after{display:none}
+ #city .cityTop #reading{display:block}
+ #city .cityTop .observed{display:grid;text-align:right;margin-left:auto}
+ #city .cityBar{padding-block:4px}
+ #city .collect{flex-wrap:nowrap;padding:5px 0;margin:0 9px}
+ #city .collectInfo{min-width:0;width:auto;flex:1}
+ #city .places{width:auto}
+ #city .places button{padding-inline:6px;font-size:12px;min-height:33px}
+}
+@media(max-width:1000px){
+ #weatherChip{padding-inline:10px}
+ #weatherChip .conditionLabel{display:none}
+}
+@media(max-width:374px){
+ #weatherChip,#discovery{right:10px;padding-inline:8px;font-size:11px}
+ #discovery{top:auto;bottom:calc(var(--height) - 48px)}
+}
+@media(max-height:370px) and (orientation:landscape){
+ #city .places button svg,#city .observed #weatherSource,#city .cityBar #celebrate svg{display:none}
+ #city .cityTop h2{font-size:14px}
+ #city .places button{font-size:11px}
+ #city .cityBar .scenes button{padding-inline:5px}
+ #city .cityBar{gap:4px;padding-inline:6px}
+ #city .cityBar button{font-size:12px}
+}
+@media print{#weatherChip,#discovery{display:none}}

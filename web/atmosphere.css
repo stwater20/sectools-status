@@ -1,0 +1,88 @@
+/* The city keeps its time of day. Weather repaints the hills, river, sky and
+   window glow separately so the skyline stays crisp under a cloud deck. */
+.wx-sky,.wx-veil,.wx-precip,.wx-front,.wx-fog,.wx-squall,.wx-sheets{display:none}
+[data-weather=cloudy] .wx-sky{display:inline}
+[data-weather=cloudy] .stars{opacity:.6}
+[data-weather=cloudy] .sun-disc{opacity:.78}
+.wx-cumulus{animation:wx-drift 39s -17s ease-in-out infinite alternate}
+.wx-front{animation:wx-drift 28s -17s ease-in-out infinite alternate-reverse}
+.wx-fog{animation:wx-drift 20s -8s ease-in-out infinite alternate}
+@keyframes wx-drift{from{transform:translateX(-35px)}to{transform:translateX(39px)}}
+
+.postcard:is([data-weather=overcast],[data-weather=fog],[data-weather=drizzle],[data-weather=rain],[data-weather=downpour],[data-weather=storm]){
+  --zenith:#576e9e;--sky:#b398b2;--haze:#ffb294;--horizon:#ffddb2;--halo:#ffe2a3;
+  --wx-ceiling:#546589;--wx-mist:#e9bdd4;
+  --cloud-lit:#ffd9ba;--cloud:#edb9ac;--cloud-edge:#ffb88c;--cloud-shade:#8b7ba1;
+  --mountain:#cb96a4;--peak:#fcb292;--range:#987996;--foothill:#706586;
+  --far:#877499;--far-base:#daa093;--glass-top:#64759c;--glass:#405d78;
+  --river-top:#edab99;--river:#716f9a;--deep:#294570;
+  --glint:#ffe8bb;--ripple:#efc7cd;
+}
+.postcard[data-light=dawn]:is([data-weather=overcast],[data-weather=fog],[data-weather=drizzle],[data-weather=rain],[data-weather=downpour],[data-weather=storm]){
+  --zenith:#537aa0;--sky:#9cbfcf;--haze:#d8e8de;--horizon:#e6f1e8;--halo:#edf5e8;
+  --wx-ceiling:#4f7795;--wx-mist:#d5f4f9;
+  --cloud-lit:#ebf8eb;--cloud:#c0d5de;--cloud-edge:#e7f7f4;--cloud-shade:#759cb4;
+  --mountain:#9ab6bc;--peak:#c8e2dc;--range:#79a0ad;--foothill:#578b9d;
+  --far:#6798ab;--far-base:#aeced4;--glass-top:#477d95;--glass:#529ca6;--shade:#2e5b76;
+  --tower-lit:#6ab9c4;--tower:#207791;--tower-line:#6099af;--near:#3d8190;--navy:#1c4662;
+  --bank:#246167;--iron:#1c405d;--bridge:#ffca7c;--cable:#3e7082;--lit:#ffe599;
+  --river-top:#90bbc1;--river:#4895a3;--deep:#1d597e;--reflection:#255576;
+  --glint:#cff4f3;--ripple:#bbe3ed;
+}
+.postcard[data-light=night]:is([data-weather=overcast],[data-weather=fog],[data-weather=drizzle],[data-weather=rain],[data-weather=downpour],[data-weather=storm]){
+  --zenith:#0a1c3b;--sky:#2f4c73;--haze:#506698;--horizon:#b4869d;--halo:#6a76a6;
+  --wx-ceiling:#0a1935;--wx-mist:#a2c1dd;
+  --cloud-lit:#5975aa;--cloud:#3e598e;--cloud-edge:#4c6294;--cloud-shade:#1b3156;
+  --mountain:#4f5481;--peak:#7c81b0;--range:#394a77;--foothill:#223661;
+  --far:#314474;--far-base:#696693;--glass-top:#223664;--glass:#133259;
+  --river-top:#595c8e;--river:#254169;--deep:#0e203d;--reflection:#49b7cf;
+  --glint:#ebc2d1;--ripple:#6d8ab4;
+}
+:is([data-weather=overcast],[data-weather=fog],[data-weather=drizzle],[data-weather=rain],[data-weather=downpour],[data-weather=storm]) :is(.wx-sky,.wx-front,.wx-veil){display:inline}
+:is([data-weather=overcast],[data-weather=fog],[data-weather=drizzle],[data-weather=rain],[data-weather=downpour],[data-weather=storm]) :is(.moon-disc,.stars,.sun-disc){display:none}
+:is([data-weather=fog],[data-weather=drizzle],[data-weather=rain],[data-weather=downpour],[data-weather=storm]) :is(.flock,.aerostat){display:none}
+.wx-veil{opacity:.12}
+[data-weather=overcast] .wx-front{opacity:.52}
+[data-weather=fog] .wx-front{opacity:.27}
+[data-weather=fog] .wx-fog{display:inline}
+[data-weather=fog] .wx-veil{opacity:.8}
+[data-weather=drizzle] .wx-front{opacity:.72}
+[data-weather=drizzle] .wx-veil{opacity:.26}
+[data-weather=downpour] .wx-veil{opacity:.29}
+[data-weather=storm] .wx-veil{opacity:.36}
+:is([data-weather=downpour],[data-weather=storm]) .wx-sheets{display:inline}
+.postcard[data-weather=storm] .skyline{
+  --wx-ceiling:#293a60;--cloud-shade:#506087;--cloud-edge:#a594b3;
+  --cloud-lit:#dde0ef;--cloud:#93a6c4;--sky:#8a8cad;
+  --range:#596990;--foothill:#47597f;--river:#416589;--deep:#1c3961;
+}
+.postcard[data-light=night][data-weather=storm] .skyline{
+  --wx-ceiling:#080f28;--cloud-shade:#16233f;--cloud-edge:#5b5385;
+  --cloud-lit:#636696;--cloud:#38476f;--sky:#263961;
+  --range:#3b3767;--foothill:#222f51;--river:#23365e;--deep:#0b1936;
+}
+
+/* Wind shears the three repeating rain bands at slightly different angles. */
+:is([data-weather=drizzle],[data-weather=rain],[data-weather=downpour],[data-weather=storm]) .wx-precip{display:inline}
+.wx-far{animation:wx-fall .64s -240ms linear infinite;--wx-step:137px;opacity:.56}
+.wx-near{animation:wx-fall .49s -130ms linear infinite;--wx-step:193px;opacity:.7}
+.wx-squall{animation:wx-fall .34s -90ms linear infinite;--wx-step:161px;opacity:.44}
+@keyframes wx-fall{to{transform:translateY(var(--wx-step))}}
+[data-weather=drizzle] .wx-near{animation-duration:.68s;opacity:.23}
+[data-weather=drizzle] .wx-far{animation-duration:.92s;opacity:.47}
+:is([data-weather=downpour],[data-weather=storm]) .wx-squall{display:inline}
+:is([data-weather=downpour],[data-weather=storm]) .wx-near{animation-duration:.38s;opacity:.72}
+[data-weather=storm] .wx-squall{animation-duration:.29s;opacity:.61}
+[data-weather=storm] .wx-front{animation-duration:14s}
+.wx-ring{animation:wx-pool 1.32s ease-out infinite}
+.wx-phase-1{animation-delay:-.34s}
+.wx-phase-2{animation-delay:-.68s}
+.wx-phase-3{animation-delay:-1.02s}
+.wx-rings>g:nth-child(3n) .wx-ring{animation-duration:1.58s}
+.wx-rings>g:nth-child(3n+2) .wx-ring{animation-duration:1.08s}
+[data-weather=drizzle] .wx-rings>g:nth-child(even){display:none}
+@keyframes wx-pool{
+  0%{transform:scale(.18);opacity:0}
+  14%{opacity:1}
+  70%,100%{transform:scale(1.16);opacity:0}
+}

@@ -21,7 +21,7 @@ test('the Taipei panorama is local, accessible, and retains script integrity', (
   assert.match(html,/aria-controls="city"/);
   assert.match(html,/id="city" aria-labelledby="cityName"/);
   const scripts = [...html.matchAll(/<script [^>]*integrity="(sha256-[^"]+)" src="\.\/([\w.]+)\?v=([a-f\d]+)"/g)];
-  assert.deepEqual(scripts.map(m=>m[2]),['catalog.js','logic.js','incident.js','app.js','city.js']);
+  assert.deepEqual(scripts.map(m=>m[2]),['catalog.js','logic.js','incident.js','app.js','weather.js','city.js']);
   for (const [,pin,name,version] of scripts) {
     const digest = createHash('sha256').update(readFileSync('_site/'+name)).digest();
     assert.equal(pin,'sha256-'+digest.toString('base64'));
@@ -76,4 +76,19 @@ test('service search matches URLs by hostname, text by terms and Taiwanese varia
   assert.deepEqual(Monitor.matchSites(sites,'https://train.sectools.tw.example.com/'),[]);
   assert.deepEqual(Monitor.matchSites(sites,'https://'),[]);
   assert.deepEqual(Monitor.matchSites(sites,''),sites);
+});
+
+test('each landmark has an SVG target, an accessible control and a matching illustration',()=>{
+  const html=readFileSync('_site/index.html','utf8');
+  for (const key of ['tower','wheel','bridge','ferry']) {
+    assert.ok(html.includes('data-spot="'+key+'"'));
+    assert.ok(html.includes('<button type="button" data-place="'+key+'"'));
+    assert.ok(html.includes('class="gift gift-'+key+'"'));
+  }
+  for(const key of ['live','clear','cloudy','overcast','fog','drizzle','rain','downpour','storm']){
+    assert.ok(html.includes('<option value="'+key+'"'));
+  }
+  assert.ok(html.includes('class="polar"'));
+  assert.ok(html.includes('https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Observation/O-A0003-001.json;'));
+  assert.ok(!html.includes('https://*.amazonaws.com'));
 });

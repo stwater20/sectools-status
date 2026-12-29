@@ -15,6 +15,124 @@
     paused ||= localStorage.getItem('status-still') === 'yes';
   } catch { /* The controls also work without storage. */ }
 
+  const mode = $('weatherMode');
+  const spotTitles = {tower:'心跳 101', wheel:'極光摩天輪', bridge:'彩虹光橋', ferry:'河畔小鯨魚'};
+  const spots = Array.from(city.querySelectorAll('[data-place]'));
+  const collected = new Set();
+  const savedKey = 'status-riverside';
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedKey));
+    if (Array.isArray(saved)) {
+      for (const {dataset:{place}} of spots) if (saved.includes(place)) collected.add(place);
+    }
+  } catch {}
+  const icons = {
+    clear:'M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+    night:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11ZM17 3v6m-3-3h6',
+    fog:'M4 6h10m-12 4h18M5 14h17M3 18h13',
+    rain:'M5 14a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1A4 4 0 0 1 19 15M9 14l-2 5m6-3-2 6m6-8-2 5',
+    unknown:'M5 15a5 5 0 0 1 1-9 6 6 0 0 1 11 2 4 4 0 0 1 2 7M9 12a3 3 0 1 1 5 2q-2 1-2 3m0 3v1',
+    cloud:'M6 19a5 5 0 0 1-.7-10 6 6 0 0 1 11.8 1A4.5 4.5 0 1 1 18 19Z',
+    aurora:'M11 2Q11 11 2 12Q11 12 11 22Q11 12 20 12Q11 11 11 2M19 1v6m-3-3h6'
+  };
+  let observation, unavailable = false, pending = true;
+  const hasAurora = () => mode.value === 'aurora';
+  function updateWeather() {
+    const live = mode.value === 'live';
+    const kind = live ? observation?.kind : mode.value;
+    const chip = $('weatherChip');
+    const label = observation ? observation.text + (observation.temp == null ? '' : ' ' + observation.temp + '°C') : '';
+    const at = observation ? new Date(observation.at + 8*3600000).toISOString().slice(11,16) : '';
+    const status = observation ? (unavailable ? '上次 ' : '') + label + ' · ' + at :
+      pending ? '讀取觀測中' : '觀測暫缺';
+    $('reading').textContent = status;
+    $('weatherSource').title = '交通部中央氣象署 · 臺北站（中正區）' + (at ? ' ' + at + ' 觀測' : '');
+    const name = mode.selectedOptions[0].textContent;
+    const icon = !kind ? 'unknown' : kind === 'clear' && scene.dataset.light === 'night' ? 'night' :
+      ['drizzle','downpour','storm'].includes(kind) ? 'rain' : kind;
+    $('conditionMark').setAttribute('d',icons[icon] || icons.cloud);
+    const caption = $('conditionText');
+    caption.textContent = live ? (pending ? '讀取觀測中' : '觀測暫缺') : name;
+    if (live && observation) {
+      const condition = document.createElement('span');
+      condition.textContent = observation.text;
+      caption.textContent = unavailable ? '上次 ' : '台北 ';
+      caption.append(condition);
+      if (observation.temp != null) {
+        condition.className = 'conditionLabel';
+        caption.append(' ' + observation.temp + '°C');
+      }
+    }
+    chip.title = '臺北站 ' + status + ' · 探索天氣與地標彩蛋';
+    chip.setAttribute('aria-label',chip.title + (live ? '' : ' · ' + name));
+    chip.hidden = pending && !observation && live;
+    if (kind) scene.dataset.weather = kind;
+    else delete scene.dataset.weather;
+    $('polarNight').textContent = hasAurora() ? '回到台北' : '看極光';
+    $('polarNight').setAttribute('aria-pressed',String(hasAurora()));
+  }
+  const refreshWeather = TaipeiWeather.monitor((sample,failed,busy)=>{
+    observation = sample;
+    unavailable = failed;
+    pending = busy;
+    updateWeather();
+  });
+  mode.value = 'live';
+  mode.addEventListener('change',()=>{setSky();if (mode.value === 'live') refreshWeather();});
+  $('polarNight').addEventListener('click',()=>{
+    mode.value = hasAurora() ? 'live' : 'aurora';
+    setSky();
+  });
+  let hideGift;
+  function stamps(key) {
+    const complete = collected.size === spots.length;
+    if (complete && !mode.querySelector('[value=aurora]')) mode.add(new Option('限定極光夜','aurora'));
+    $('polarNight').hidden = !complete;
+    $('stampCount').textContent = '彩蛋 ' + collected.size + ' / ' + spots.length;
+    $('foundText').textContent = key ? spotTitles[key] + (complete ? ' · 已解鎖極光' : '') :
+      complete ? '已解鎖極光夜' : '點地標，集滿解鎖極光夜';
+    for (const button of spots) {
+      const place = button.dataset.place;
+      const found = collected.has(place);
+      button.classList.toggle('found',found);
+      button.classList.toggle('active',key === place);
+      button.title = found ? '重播' + spotTitles[place] : '探索' + button.textContent;
+      button.setAttribute('aria-label',button.textContent + (found ? '，已收集，重播' + spotTitles[place] : '，探索彩蛋'));
+      scene.querySelector('.hint-'+place).classList.toggle('seen',found);
+    }
+  }
+  function explore(key) {
+    if (city.open && frame.scrollWidth > frame.clientWidth) {
+      const center = {tower:582,wheel:780,bridge:315,ferry:519}[key];
+      const x = center / 920 * scene.clientWidth;
+      frame.scrollTo({left:x-frame.clientWidth/2, behavior:paused?'instant':'smooth'});
+    }
+    collected.add(key);
+    try { localStorage.setItem(savedKey, JSON.stringify([...collected])); } catch {}
+    clearTimeout(hideGift);
+    const gift = scene.querySelector('.gift-'+key);
+    const previous = scene.querySelector('.gift.playing');
+    previous?.classList.remove('playing');
+    // Restart the sequence even when the same landmark is tapped twice.
+    if (previous === gift) gift.getBoundingClientRect();
+    gift.classList.add('playing');
+    scene.dataset.magic = key;
+    stamps(key);
+    const banner = $('discovery');
+    if (!city.open) {
+      banner.textContent = spotTitles[key] + ' · ' + (collected.size === spots.length ? '看極光' : collected.size + ' / ' + spots.length) + ' →';
+      banner.hidden = false;
+    }
+    hideGift = setTimeout(()=>{
+      gift.classList.remove('playing');
+      delete scene.dataset.magic;
+      banner.hidden = true;
+      stamps();
+    },6000);
+  }
+  for (const button of spots) button.addEventListener('click',()=>explore(button.dataset.place));
+  stamps();
+
   const canvas = scene.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const bursts = [];
@@ -30,27 +148,29 @@
     const taipei = new Date(Date.now() + 8 * 3600000);
     const hour = taipei.getUTCHours();
     const auto = hour < 6 || hour >= 19 ? 'night' : hour < 16 ? 'dawn' : 'sunset';
-    const sky = light === 'auto' ? auto : light;
+    const sky = hasAurora() ? 'night' : light === 'auto' ? auto : light;
     $('clock').textContent = '台北 ' + taipei.toISOString().slice(11,16);
-    $('skyName').textContent = (light === 'auto' ? '自動 · ' : '') +
+    $('skyName').textContent = hasAurora() ? '限定 · 極光夜' : (light === 'auto' ? '自動 · ' : '') +
       ({dawn:'晨光',sunset:'夕照',night:'星夜'})[sky];
     if (scene.dataset.light !== sky) {
       scene.dataset.light = sky;
       clearSky();
     }
-    choices.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sky === light)));
+    choices.forEach(b => b.setAttribute('aria-pressed', String(!hasAurora() && b.dataset.sky === light)));
+    updateWeather();
   }
   choices.forEach(button => button.addEventListener('click', () => {
+    if (hasAurora()) mode.value = 'live';
     light = button.dataset.sky;
     try { localStorage.setItem('status-sky', light); } catch {}
     setSky();
   }));
-  // Read the local clock, with no location or weather requests.
+  // Lighting follows Taiwan time even when weather observations are missing.
   function tick() {
-    if (!document.hidden) setSky();
+    if (!document.hidden) {setSky(); refreshWeather();}
     setTimeout(tick, 60050 - Date.now() % 60000);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) setSky(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) {setSky(); refreshWeather();} });
 
   function playback() {
     const stop = paused || document.hidden || (!city.open && (!inView || $('panel').open));
@@ -64,7 +184,8 @@
       const d = paused ? 'M7 4L20 12 7 20Z' : 'M5.5 4H10V20H5.5ZM14 4H18.5V20H14Z';
       button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
     }
-    scene.title = paused || !ctx ? '' : '點一下天空放煙火';
+    scene.title = '點地標找彩蛋' + (paused || !ctx ? '' : '，點天空放煙火');
+    if (city.open && frame.scrollWidth <= frame.clientWidth) $('cityHint').textContent = scene.title;
     $('celebrate').disabled = paused || !ctx;
     $('celebrate').title = paused ? '播放動畫後可放煙火' : '也可以直接點選天空';
     playback();
@@ -92,8 +213,8 @@
     const scrollable = frame.scrollWidth > frame.clientWidth;
     frame.tabIndex = scrollable ? 0 : -1;
     frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) * .63;
-    $('cityHint').lang = scrollable ? 'zh-Hant' : 'en';
-    $('cityHint').textContent = scrollable ? '左右滑動看全景' : 'TAIPEI · 25°02′ N';
+    $('cityHint').lang = 'zh-Hant';
+    $('cityHint').textContent = scrollable ? '左右滑動看全景' : '點地標找彩蛋' + (paused ? '' : '，點天空放煙火');
   }
   function moveScene(parent) {
     clearSky();
@@ -107,11 +228,21 @@
       if (time != null) a.currentTime = time;
     }
   }
-  $('openCity').addEventListener('click', () => {
+  function openCity() {
+    if (!$('discovery').hidden) $('openCity').focus({preventScroll:true});
+    $('discovery').hidden = true;
     city.showModal();
     moveScene(frame);
     fitFrame();
     playback();
+  }
+  $('openCity').addEventListener('click',openCity);
+  $('weatherChip').addEventListener('click',()=>{openCity();mode.focus();});
+  $('discovery').addEventListener('click',()=>{
+    openCity();
+    if (collected.size === spots.length) { mode.value = 'aurora'; setSky(); }
+    else if (scene.dataset.magic) explore(scene.dataset.magic);
+    $('cityClose').focus();
   });
   function closeCity() {
     moveScene($('vista'));
@@ -226,6 +357,8 @@
     else clearSky();
   }
   scene.addEventListener('click', e => {
+    const landmark = e.target.closest('[data-spot]');
+    if (landmark) { explore(landmark.dataset.spot); return; }
     const rect = scene.getBoundingClientRect();
     launch(e.clientX-rect.left,e.clientY-rect.top);
   });
@@ -269,6 +402,7 @@
         }
       }
     });
+    copy.querySelector('.explore').remove();
     return new XMLSerializer().serializeToString(copy);
   }
   let noteTimer;
@@ -279,7 +413,7 @@
     clearTimeout(noteTimer);
     note.hidden=true;
     try {
-      const sky=scene.dataset.light;
+      const sky=hasAurora()?'aurora':scene.dataset.light;
       const art=new Image();
       const poster=document.createElement('canvas');
       poster.width=2300;

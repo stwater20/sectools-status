@@ -2,6 +2,9 @@
 from math import cos, sin, tau
 from random import Random
 from transit import metro, ferry
+from atmosphere import weather_sky, weather_foreground
+from magic import magic
+from aurora import northern_lights
 
 
 def panorama():
@@ -34,6 +37,7 @@ def panorama():
       <radialGradient id="tw-halo"><stop stop-color="var(--halo)"/><stop offset="1" stop-color="var(--halo)" stop-opacity="0"/></radialGradient>
       <linearGradient id="tw-tail" x2="1" y2="0"><stop stop-color="#fff"/><stop offset="1" stop-color="#9ae6ff" stop-opacity="0"/></linearGradient>
       <path id="tw-spark" d="M0-5Q.5-.7 4 0 .5.5 0 5-.5.6-4 0-.5-.6 0-5" fill="#fffde7"/>
+      <path id="tw-jewel" d="M0-10Q1-2 8 0Q1 2 0 10Q-1 2-8 0Q-1-2 0-10Z"/>
       <path id="tw-leaf" d="M0 0Q-9-6-5-14Q4-10 0 0" />
       <clipPath id="tw-river-clip"><path d="M0 282H920V400H0z"/></clipPath>
     </defs>''')
@@ -46,6 +50,7 @@ def panorama():
     gradient('sun', [(0,'disc'),(100,'disc-low')])
     rect(0, 0, 920, 400, 'url(#tw-air)')
     dot(417, 146, 196, 'url(#tw-halo)', 'opacity=".74"')
+    add(northern_lights())
     add('<g class="stars">')
     for i in range(3):
         add(f'<g class="twinkle t{i}">')
@@ -84,6 +89,7 @@ def panorama():
       <path fill="var(--cloud-lit)" opacity=".84" d="M243 137l149-8 37 4-115 6zM348 151l103-4 42 4-65 1zM434 116l40-5q20-19 35-7q7-8 21-4 10-14 22-5l56 3-79 10zM615 155l88-9 116 1-92 4zM314 63l71-6-12 3z"/>
       <path fill="var(--cloud-edge)" opacity=".6" d="M92 154l282-11-46 5zM395 160l162-9-16 5zM568 127l155-7-55 6z"/>
     </g>''')
+    add(weather_sky())
     # A striped envelope and suspended wicker basket pass the east ridgeline.
     add('''<g transform="translate(690 54)"><g class="aerostat">
       <path d="M-6 16l3 11h6l3-11m-6 0v12" fill="none" stroke="#714857" stroke-width=".85"/>
@@ -250,7 +256,7 @@ def panorama():
     path('M-95 1Q-11 0 4-2L54-1L66-2L47 3L-24 7L-5 3Z','var(--ripple)','opacity=".84"')
     path('M-11 6L26 2L51 2L49 5L17 7ZM2 10L22 7L39 8L29 10Z','var(--reflection)','opacity=".66"')
     line('M-24 2L-72 6M-47 9L-63 10M-9 3L-35 5M36 4l21-3','var(--ripple)',1.3)
-    add(ferry()+'</g></g></g>')
+    add(ferry()+'<rect data-spot="ferry" x="-10" y="-35" width="80" height="53" fill="transparent"/></g></g></g>')
     # Closer tree canopies & an overlook, framing the light on the water.
     for pts,color in [
         ([(0,246),(114,296),(193,312),(220,336),(304,362),(382,390),(415,429),(574,424),(690,375),(765,344),(814,335),(859,309),(925,298)],'var(--bank)'),
@@ -274,5 +280,20 @@ def panorama():
     add('<g color="var(--bough)" fill="currentColor">')
     for x,y,a,s in [(921,331,-67,1.8),(927,323,-36,1.45),(879,351,-88,1.2),(848,368,-57,.8),(773,398,-77,1),(7,334,47,1.7),(104,354,67,.94),(142,392,45,1)]:
         spray(x,y,a,s)
-    add('</g></svg>')
+    add('</g>')
+    add(magic())
+    add(weather_foreground())
+    # These move with the SVG viewport, including when the banner crops it.
+    add('''<g class="explore" fill="transparent">
+      <rect data-spot="tower" x="543" y="20" width="78" height="238" rx="32"/>
+      <circle data-spot="wheel" cx="780" cy="219" r="63"/>
+      <path data-spot="bridge" d="M163 274L277 210 295 178H330L452 278V320H163Z"/>
+      <path data-spot="ferry" d="M327 328H731L645 400H410Z"/>
+      <g class="clues" fill="#fff7bd" stroke="#103f64" stroke-width="1.5">
+        <g transform="translate(612 92)"><use class="hint-tower" href="#tw-jewel"/></g>
+        <g transform="translate(817 174)"><use class="hint-wheel" href="#tw-jewel"/></g>
+        <g transform="translate(337 211)"><use class="hint-bridge" href="#tw-jewel"/></g>
+        <g transform="translate(523 355)"><use class="hint-ferry" href="#tw-jewel"/></g>
+      </g>
+    </g></svg>''')
     return ''.join(svg)

@@ -6,17 +6,21 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f8fa">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://sectools-status-monitor.54sakuramiku.workers.dev; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://sectools-status-monitor.54sakuramiku.workers.dev https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Observation/O-A0003-001.json; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; object-src 'none'">
 <!-- metadata -->
 <link rel="icon" href="./brand.svg">
 <link rel="stylesheet" href="./status.css">
 <link rel="stylesheet" href="./city.css">
 <link rel="stylesheet" href="./desk.css">
 <link rel="stylesheet" href="./incident.css">
+<link rel="stylesheet" href="./atmosphere.css">
+<link rel="stylesheet" href="./magic.css">
+<link rel="stylesheet" href="./explore.css">
 <script defer src="./catalog.js"></script>
 <script defer src="./logic.js"></script>
 <script defer src="./incident.js"></script>
 <script defer src="./app.js"></script>
+<script defer src="./weather.js"></script>
 <script defer src="./city.js"></script>
 </head>
 <body data-view="<!-- view -->">
@@ -41,10 +45,14 @@
 <button data-act="feeds"><small>正常更新管道</small><strong id="feedCount">—</strong></button>
 <button data-act="uptime"><small id="uptimeLabel">近 30 天可用率</small><strong id="rate">—</strong></button>
 </div>
+<button type="button" id="weatherChip" aria-haspopup="dialog" aria-controls="city" hidden>
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path id="conditionMark"/></svg><span id="conditionText"></span>
+</button>
+<button type="button" id="discovery" aria-controls="city" aria-haspopup="dialog" hidden></button>
 <div class="cityTools" hidden>
   <button type="button" class="motion" aria-label="暫停動畫"></button>
   <button type="button" id="openCity" aria-haspopup="dialog" aria-controls="city">
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>看全景
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>探索全景
   </button>
 </div>
 </section>
@@ -72,7 +80,27 @@
 <dialog id="city" aria-labelledby="cityName">
   <div class="cityTop">
     <h2 id="cityName">台北河畔</h2>
-    <span id="cityHint" lang="en">TAIPEI · 25°02′ N</span>
+    <span id="cityHint">點地標找彩蛋</span>
+    <div class="observed">
+      <span id="reading"></span>
+      <a id="weatherSource" href="https://data.gov.tw/dataset/9178" rel="noopener noreferrer" target="_blank">中央氣象署 · 臺北站</a>
+    </div>
+    <label class="weatherPick">
+      <select id="weatherMode" aria-label="插畫天氣" aria-describedby="reading">
+        <option value="live">跟隨台北</option>
+        <optgroup label="天氣預覽">
+          <option value="clear">預覽晴天</option>
+          <option value="cloudy">預覽多雲</option>
+          <option value="overcast">預覽陰天</option>
+          <option value="fog">預覽薄霧</option>
+          <option value="drizzle">預覽細雨</option>
+          <option value="rain">預覽下雨</option>
+          <option value="downpour">預覽大雨</option>
+          <option value="storm">預覽雷雨</option>
+        </optgroup>
+      </select>
+      <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+    </label>
     <button type="button" id="cityClose" aria-label="關閉全景" autofocus>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
     </button>
@@ -91,6 +119,19 @@
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下載風景</span>
     </button>
     <button type="button" id="celebrate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 1q0 9-8 9 8 0 8 9 0-9 8-9-8 0-8-9ZM19 14v8m-4-4h8M18 2v4m-2-2h4"/></svg>放煙火</button>
+  </div>
+  <div class="collect">
+    <div class="collectInfo">
+      <span id="stampCount"></span>
+      <span id="foundText" role="status"></span>
+      <button type="button" id="polarNight" hidden>看極光</button>
+    </div>
+    <div class="places" role="group" aria-label="探索台北地標">
+      <button type="button" data-place="tower"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1v4m-3 3 1-3h4l1 3M7 9h10l-1 4H8zm1 4-1 1 1 4h8l1-4-1-1M9 18l-1 4m7-4 1 4M5 22h14"/></svg>台北 101</button>
+      <button type="button" data-place="wheel"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="10" r="8.5"/><path d="M8 22l4-12 4 12M5 6l14 8M5 14l14-8m-7-4v9M3 10h18"/></svg>摩天輪</button>
+      <button type="button" data-place="bridge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 16h20M10 4v15M2 14l8-8 12 8m-17 0 5-6 7 6M2 21q3-2 5 0t5 0 5 0 5 0"/></svg>大橋</button>
+      <button type="button" data-place="ferry"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 13h20l-4 5H6zm4 0 2-6h8l2 6m-6-6V3m0 0h4M2 21q3-2 5 0t5 0 5 0 5 0"/></svg>河面</button>
+    </div>
   </div>
 <p id="saveNote" role="status" hidden></p>
 </dialog>
